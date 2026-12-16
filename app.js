@@ -186,7 +186,7 @@ function runTask(){
   if(t.k==="orf"){
     $("introTitle").textContent=t.i===0?"Let's read a story":"Story "+(t.i+1)+" of 3";
     introText=t.i===0?"Read the story out loud and do your best reading. If you get stuck on a word, you'll get help, so keep going. Read until the timer stops. Then tell all about what you read.":"Now read this story out loud. Do your best reading.";
-    $("introNote").innerHTML=mic?"Teacher: the computer starts the one-minute timer when it hears the first word. Words the student is stuck on for "+(S.hes||"a few")+" seconds are shown in yellow and marked as errors. You can also tap any word to mark it.":"Teacher: press <b>Start timer</b> when the student says the first word. Tap words the student misses. At the end you'll tap the last word read.";
+    $("introNote").innerHTML=mic?"Teacher: the one-minute timer starts when the student reads the first words of the story (directions or talking won't start it). Words the student is stuck on for "+(S.hes||"a few")+" seconds are shown in yellow and marked as errors. You can also tap any word to mark it.":"Teacher: press <b>Start timer</b> when the student says the first word. Tap words the student misses. At the end you'll tap the last word read.";
   }else if(t.k==="maze"){
     $("introTitle").textContent="Pick the word that fits";
     introText="Read the story to yourself. When you come to a box with three words, tap the one word that makes sense. You have three minutes. Do your best!";
@@ -200,7 +200,7 @@ function runTask(){
   show("intro");
 }
 $("hearBtn").addEventListener("click",()=>{if(tts)tts.speak(introText).catch(()=>{})});
-$("introGo").addEventListener("click",()=>{if(tts&&tts.active())tts.stop().catch(()=>{});const t=TASKS[TI];if(t.k==="maze")startMaze();else startRead(t)});
+$("introGo").addEventListener("click",()=>{if(tts)tts.stop().catch(()=>{});const t=TASKS[TI];if(t.k==="maze")startMaze();else startRead(t)});
 
 /* ---------------- reading engine ---------------- */
 let E=null,tick=null;const CIRC=2*Math.PI*37,BIGC=2*Math.PI*74;
@@ -211,7 +211,7 @@ function startRead(t){
   else{const P=getORF(REC.form,S.season)[t.i];$("pTitle").textContent=P.t;let i=0;words=[];
     html=`<div class="ptext">${P.x.split(/\n\s*\n/).map(par=>"<p>"+par.trim().split(/\s+/).map(w=>{words.push(w);return`<span class="w" data-i="${i++}">${esc(w)}</span>`}).join(" ")+"</p>").join("")}</div>`}
   $("pBody").innerHTML=html;
-  E={t,isW,words,wn:words.map(norm),forced:new Set(),tErr:new Set(),finals:"",partial:"",p:0,st:[],started:false,ended:false,t0:0,begin:0,lastProg:0,bracket:null,mic:useMic(),help:null};
+  E={t,isW,words,wn:words.map(norm),forced:new Set(),tErr:new Set(),finals:"",partial:"",p:0,st:[],started:false,ended:false,t0:0,begin:0,lastProg:0,bracket:null,mic:useMic(),help:null,drop:0,seen:0};
   $("readBegin").classList.remove("hide");$("readBegin").disabled=false;
   $("readBegin").textContent=E.mic?"Begin":"Start timer";
   $("bracketAsk").classList.add("hide");$("tapHint").classList.remove("hide");$("readStop").classList.add("hide");
@@ -243,8 +243,9 @@ $("readBegin").addEventListener("click",()=>{
   if(!E)return;
   if(E.mic){
     const pr=dict.start();/* must be first, from the click */
+    if(tts)tts.stop().catch(()=>{});
     pr.catch(err=>{if(E&&!E.ended){E.mic=false;E.listening=false;$("readBegin").classList.remove("hide");$("readBegin").textContent="Start timer";status("Listening didn't start ("+(err&&err.code||"error")+"). Teacher: press Start timer when the student begins, and tap missed words.","")}});
-    sink={partial:txt=>{if(!E)return;E.partial=txt;upd()},final:txt=>{if(!E)return;E.finals+=" "+txt;E.partial="";upd()},state:ev=>{if(!E)return;E.listening=ev.state==="listening";if(ev.state==="listening"&&!E.begin){E.begin=Date.now();status("I'm listening. Start reading!","Read the first word to start the timer.")}}};
+    sink={partial:txt=>{if(!E)return;E.partial=txt;upd()},final:txt=>{if(!E)return;E.finals+=" "+txt;E.partial="";upd()},state:ev=>{if(!E)return;E.listening=ev.state==="listening";if(ev.state==="listening"&&!E.begin){E.begin=Date.now();status("I'm listening. Start reading!","The timer starts when you read the first words of the story.")}}};
     $("readBegin").classList.add("hide");$("readStop").classList.remove("hide");
     status("Getting the microphone ready…","");
     tick=setInterval(loop,150);
@@ -254,10 +255,17 @@ $("readBegin").addEventListener("click",()=>{
   }
 });
 $("readStop").addEventListener("click",()=>{if(E&&!E.ended)endRead()});
+/* the timer starts only when the student reads the start of the passage, not on directions or chatter */
+function findStart(T,wn){for(let i=0;i+1<T.length;i++){if(same(T[i],wn[0])&&same(T[i+1],wn[1]))return i;if(same(T[i],wn[1])&&same(T[i+1],wn[2]))return i}return -1}
 function upd(){
   if(!E||E.ended&&E.frozen)return;
-  const prev=E.p;const r=align(E.wn,E.finals+" "+E.partial,E.forced);E.p=r.p;E.st=r.st;
-  if(!E.started&&toks(E.finals+" "+E.partial).length){E.started=true;E.t0=Date.now();E.lastProg=Date.now();status("Reading…","Keep going until the timer stops.")}
+  const T=toks(E.finals+" "+E.partial);
+  if(!E.started){
+    const i=findStart(T,E.wn);
+    if(i<0){if(T.length>E.seen){E.seen=T.length;E.begin=Date.now()}return}
+    E.drop=i;E.started=true;E.t0=Date.now();E.lastProg=Date.now();status("Reading…","Keep going until the timer stops.");
+  }
+  const prev=E.p;const r=align(E.wn,T.slice(E.drop).join(" "),E.forced);E.p=r.p;E.st=r.st;
   if(E.p>prev){E.lastProg=Date.now();clearHelp()}
   if(E.p>=E.words.length&&!E.ended)endRead();
 }
@@ -266,7 +274,7 @@ function clearHelp(){if(E&&E.help){clearTimeout(E.help);E.help=null}$("helpWord"
 function loop(){
   if(!E||E.ended)return;const now=Date.now();
   if(E.mic&&!E.started){
-    if(E.begin&&S.hes&&now-E.begin>S.hes*1000&&E.listening){E.forced.add(0);showHelp(0);E.started=true;E.t0=now;E.lastProg=now;upd();status("Reading…","Keep going until the timer stops.")}
+    if(E.begin&&E.listening&&!E.nudged&&now-E.begin>4000){E.nudged=true;status("I'm listening. Start reading when you're ready!","The timer starts when you read the first words of the story.")}
     return;
   }
   if(!E.started)return;
