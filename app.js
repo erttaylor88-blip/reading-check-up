@@ -186,17 +186,17 @@ function runTask(){
   if(t.k==="orf"){
     $("introTitle").textContent=t.i===0?"Let's read a story":"Story "+(t.i+1)+" of 3";
     introText=t.i===0?"Read the story out loud and do your best reading. If you get stuck on a word, you'll get help, so keep going. Read until the timer stops. Then tell all about what you read.":"Now read this story out loud. Do your best reading.";
-    $("introNote").innerHTML=mic?"Teacher: the one-minute timer starts when the student reads the first words of the story (directions or talking won't start it). Words the student is stuck on for "+(S.hes||"a few")+" seconds are shown in yellow and marked as errors. You can also tap any word to mark it.":"Teacher: press <b>Start timer</b> when the student says the first word. Tap words the student misses. At the end you'll tap the last word read.";
+    $("introNote").innerHTML=mic?"":"Teacher: press <b>Start timer</b> when the student says the first word. Tap words the student misses. At the end you'll tap the last word read.";
   }else if(t.k==="maze"){
     $("introTitle").textContent="Pick the word that fits";
     introText="Read the story to yourself. When you come to a box with three words, tap the one word that makes sense. You have three minutes. Do your best!";
-    $("introNote").textContent="Teacher: Maze is three minutes and the student can do it on their own. Scoring uses correct minus half of incorrect, through the last item answered.";
+    $("introNote").textContent="";
   }else{
     $("introTitle").textContent="Read the words";
     introText="Read each word out loud, going across the rows. If you get stuck, go on to the next word. Read until the timer stops.";
-    $("introNote").textContent=mic?"Teacher: one minute. The timer starts when the first word is heard.":"Teacher: press Start timer when the student says the first word, and tap any word they miss.";
+    $("introNote").textContent=mic?"":"Teacher: press Start timer when the student says the first word, and tap any word they miss.";
   }
-  $("introSay").textContent=introText;
+  $("introSay").textContent=introText;$("introNote").classList.toggle("hide",!$("introNote").textContent.trim());
   show("intro");
 }
 $("hearBtn").addEventListener("click",()=>{if(tts)tts.speak(introText).catch(()=>{})});
@@ -216,7 +216,7 @@ function startRead(t){
   $("readBegin").textContent=E.mic?"Begin":"Start timer";
   $("bracketAsk").classList.add("hide");$("tapHint").classList.remove("hide");$("readStop").classList.add("hide");
   $("tapHint").innerHTML=E.mic?"Teacher: tap any word the student misses to mark it. Tap again to undo.":(dict?"<b>Microphone is off in Settings.</b> Teacher: tap each word the student misses.":(INCLAUDE?"<b>This device can't listen</b> (phones, iPads and Safari can't). Words won't be marked by the computer. Teacher: tap each word the student misses. For listening, use Chrome or Edge on a computer.":"<b>This browser can't listen.</b> Words won't be marked by the computer. Teacher: tap each word the student misses, or open this page in Chrome or Edge."));
-  $("tapHint").style.borderColor=E.mic?"":"var(--pink)";
+  $("tapHint").style.borderColor=E.mic?"":"var(--pink)";$("tapHint").classList.toggle("hide",E.mic);
   $("helpWord").classList.add("hide");
   setRing(60,60);
   status(E.mic?"Press Begin, then start reading out loud.":"Teacher: press Start timer when the student says the first word.","");
