@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reading Check-Up</title>
+<meta name="claude:search" content="A third grade reading benchmark website. A student reads passages aloud while the computer listens and times one minute, then retells the story for 30 seconds, and the page scores words correct, accuracy, retell, maze and a composite against fall, winter and spring goals. Bright pastel classroom look with big friendly buttons and a teacher review screen. Similar to an oral reading fluency screener or DIBELS-style check.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Barlow+Condensed:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#151a29);--card:light-dark(#ffffff,#1d2438);--ink:light-dark(#1f2a44,#eef1f8);--soft:light-dark(#6d7485,#a9b0c4);--line:light-dark(#1f2a44,#8d97b3);--hair:light-dark(#e3e4e8,#2f3850);--pink:#e4428f;--orange:#f07b2b;--yellow:#f6b93b;--teal:#1e9eae;--purple:#8b6fd6;--band:light-dark(#fff5f9,#2a1f2e);--sky:light-dark(#f3f8fe,#1a2a3d);--cream:light-dark(#fffbeb,#2e2a1a);--peach:light-dark(#fff7f0,#2e2219);--lav:light-dark(#f9f6fe,#241f36);--mint:light-dark(#f2fbf8,#16302a);--sun:light-dark(#ffe7a3,#5a4710);--brand:light-dark(#1f2a44,#f7a3c2);--onbrand:light-dark(#fff,#1f2a44);--ok:light-dark(#1e9e6a,#5fd39a);--bad:light-dark(#d63b3b,#ff8a8a);--above:#3d7be0;--at:#2f9e66;--below:#e0ad00;--well:#d64545;--disp:"Barlow Condensed","Arial Narrow",sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.05;margin:0 0 .4em;font-family:var(--disp);font-weight:800;letter-spacing:.2px}h1{font-size:clamp(44px,7vw,72px)}h2{font-size:34px}h3{font-size:24px}
+.wavy{padding-bottom:12px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='8'%3E%3Cpath d='M0 4q6-6 12 0t12 0' fill='none' stroke='%23e4428f' stroke-width='2.4'/%3E%3C/svg%3E") left bottom/24px 8px repeat-x;background-size:24px 8px;display:inline-block}
+.pill{display:inline-block;font:800 12px/1 Inter,sans-serif;letter-spacing:.6px;text-transform:uppercase;color:#fff;background:var(--pink);padding:6px 12px;border-radius:999px}
+.pill.navy{background:#1f2a44}.pill.or{background:var(--orange)}.pill.pu{background:var(--purple)}.pill.te{background:var(--teal)}
+.sheet{border:3px solid var(--pink);border-radius:26px;background:var(--card)}
+button,select,input{font:inherit;font-size:16px}
+button{cursor:pointer;border:2px solid var(--brand);border-radius:999px;padding:12px 22px;min-height:48px;background:var(--brand);color:var(--onbrand);font-weight:700}
+button.alt{background:var(--card);color:var(--ink);border:2px solid var(--line)}button.big{font-size:21px;padding:16px 34px;min-height:64px;box-shadow:0 4px 0 var(--pink)}button.big.alt{box-shadow:none}
+button:focus-visible,select:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px}.hide{display:none!important}.muted{color:var(--soft)}.small{font-size:14px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:20px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+pre,.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- ============ HOME ============ -->
+<style>
+.hero{padding:26px 0 34px}
+.hero .sheet{padding:28px clamp(18px,3vw,36px);display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:start}
+.hero .lead{background:var(--cream);border:2px solid var(--line);border-radius:16px;padding:14px 18px}
+.stripes{display:grid;grid-template-columns:repeat(5,1fr);height:150px;border:2px solid var(--line);border-radius:18px;overflow:hidden;margin:16px 0}
+.stripes i{display:grid;place-items:center}.stripes i:nth-child(1){background:var(--band)}.stripes i:nth-child(2){background:var(--peach)}.stripes i:nth-child(3){background:var(--cream)}.stripes i:nth-child(4){background:var(--lav)}.stripes i:nth-child(5){background:var(--band)}
+.stripes svg{width:46px;height:46px}
+@media(max-width:860px){.hero .sheet{grid-template-columns:minmax(0,1fr)}}
+.hero p{max-width:60ch}
+.setup{display:grid;gap:16px}
+.setup label{display:grid;gap:6px;font-weight:600}
+.setup input[type=text],.setup select{padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);min-height:48px}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg button{flex:1 1 0;background:var(--card);color:var(--ink);border:2px solid var(--line)}
+.setup{background:var(--band)}
+.seg button[aria-pressed=true]{background:var(--brand);color:var(--onbrand);border-color:var(--brand)}
+.checks{display:flex;flex-wrap:wrap;gap:10px}
+.checks label{display:flex;gap:8px;align-items:center;font-weight:500;background:var(--card);border:2px solid var(--line);border-radius:999px;padding:10px 14px;min-height:48px}
+.checks input{width:20px;height:20px;accent-color:#e4428f}
+details.set{border-top:1px solid var(--line);padding-top:10px}
+details.set summary{cursor:pointer;font-weight:600;min-height:32px}
+.setgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:10px}
+.mic{display:inline-flex;gap:8px;align-items:center;font-size:14px;padding:6px 14px;border-radius:999px;background:var(--mint);border:2px solid var(--line)}
+.mic i{width:10px;height:10px;border-radius:50%;background:var(--soft)}
+.mic.on i{background:var(--ok)}.mic.off i{background:var(--below)}
+.goals{padding:34px 0}
+.gtable{width:100%;border-collapse:collapse;font-size:15px}
+.gtable th,.gtable td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left}
+.gtable th{font-weight:800;color:#fff;background:#1f2a44;font-size:13px;text-transform:uppercase;letter-spacing:.5px}
+.gtable{border:2px solid var(--line);border-radius:14px;overflow:hidden;border-collapse:separate;border-spacing:0}
+.gtable td,.gtable th{border-bottom:1px solid var(--hair)}
+.gtable td.cur{background:var(--cream);font-weight:700}
+.stdCard{margin-top:22px;display:grid;gap:12px;background:var(--mint)}
+.card>.pill,.card>div>.pill{justify-self:start;width:max-content}
+.stdGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.stdGrid div{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;gap:4px}
+.stdGrid span{font-size:15px}.stdGrid i{font-style:normal;font-size:13px;color:var(--soft);font-weight:600}
+.tbox{display:grid;gap:16px;border:2px dashed var(--line);border-radius:16px;padding:14px;background:var(--card)}
+.paperCard{margin-top:22px;display:grid;gap:12px;background:var(--peach)}
+.hist{padding:10px 0 50px}
+.hlist{display:grid;gap:10px}
+.hitem{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:14px 18px}
+.hitem b{font-size:18px}
+</style>
+<section id="home">
+  <div class="hero"><div class="wrap"><div class="sheet">
+    <div>
+      <span class="pill">3rd grade · benchmark check</span>
+      <p class="pill or" style="background:none;color:var(--orange);padding:10px 0 0;font-size:14px;display:block">Fall · Winter · Spring</p>
+      <h1>Reading Check-Up</h1>
+      <div class="stripes" aria-hidden="true">
+        <i><svg viewBox="0 0 48 48"><rect x="8" y="10" width="32" height="28" rx="4" fill="#fff" stroke="#1f2a44" stroke-width="2.5"/><path d="M24 12v24M13 18h7M13 24h7M28 18h7M28 24h7" stroke="#1f2a44" stroke-width="2.5" stroke-linecap="round"/></svg></i>
+        <i><svg viewBox="0 0 48 48"><rect x="17" y="6" width="14" height="24" rx="7" fill="#f6b93b" stroke="#1f2a44" stroke-width="2.5"/><path d="M11 24a13 13 0 0 0 26 0M24 37v6M17 43h14" fill="none" stroke="#1f2a44" stroke-width="2.5" stroke-linecap="round"/></svg></i>
+        <i><svg viewBox="0 0 48 48"><circle cx="24" cy="27" r="15" fill="#fff" stroke="#1f2a44" stroke-width="2.5"/><path d="M24 27V18M20 6h8M24 6v6" stroke="#e4428f" stroke-width="3" stroke-linecap="round"/></svg></i>
+        <i><svg viewBox="0 0 48 48"><path d="M8 12h32v20H22l-9 8v-8H8z" fill="#cfc5ec" stroke="#1f2a44" stroke-width="2.5" stroke-linejoin="round"/><path d="M15 20h18M15 26h11" stroke="#1f2a44" stroke-width="2.5" stroke-linecap="round"/></svg></i>
+        <i><svg viewBox="0 0 48 48"><path d="M24 6l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z" fill="#f6b93b" stroke="#1f2a44" stroke-width="2.5" stroke-linejoin="round"/></svg></i>
+      </div>
+      <p class="lead">A 3rd grade benchmark that listens while a student reads. Three one-minute passages with a retell after each, an optional Maze and Word Reading check. Scores are compared with the Acadience Reading 3rd grade goals for fall, winter and spring.</p>
+      <p class="small muted">The passages here are original practice passages written for this site, not the official Acadience passages, so treat results as a classroom check, not an official benchmark score.</p>
+      <span class="mic" id="micPill"><i></i><span>Checking for the microphone…</span></span>
+      <p class="small muted" style="margin-top:14px">Taylor Tackles Everything</p>
+    </div>
+    <form class="card setup" id="setupForm"><div class="row" style="justify-content:space-between"><span class="pill navy">Let's get started</span><button type="button" class="alt" id="teachBtn" style="min-height:40px;padding:6px 14px;font-size:14px">🔒 Teacher</button></div>
+      <label>Your name<input type="text" id="stuName" autocomplete="off" placeholder="First name and last initial" required></label>
+      <p class="small muted" id="setSummary" style="margin:-4px 0 0"></p>
+      <div class="tonly tbox"><span class="pill or">Teacher tools</span>
+      <div><div style="font-weight:600;margin-bottom:6px">Time of year</div>
+        <div class="seg" id="seasonSeg">
+          <button type="button" data-s="boy">Fall</button><button type="button" data-s="moy">Winter</button><button type="button" data-s="eoy">Spring</button>
+        </div></div>
+      <div><div style="font-weight:600;margin-bottom:6px">Form</div>
+        <div class="seg" id="formSeg"><button type="button" data-f="A" aria-pressed="true">Form A</button><button type="button" data-f="B" aria-pressed="false">Form B (extra)</button></div>
+        <div class="small muted" style="margin-top:4px">Each form has its own 3 passages and word list for each season. Maze is the same on both.</div></div>
+      <div><div style="font-weight:600;margin-bottom:6px">What to give</div>
+        <div class="checks">
+          <label><input type="checkbox" id="mOrf" checked>Oral Reading Fluency + Retell</label>
+          <label><input type="checkbox" id="mMaze" checked>Maze</label>
+          <label><input type="checkbox" id="mWrf">Word Reading Fluency</label>
+        </div></div>
+      <details class="set"><summary>Settings</summary>
+        <div class="setgrid">
+          <label>Retell time<select id="sRetell"><option value="30" selected>30 seconds</option><option value="45">45 seconds</option><option value="60">60 seconds (Acadience timing)</option></select></label>
+          <label>Wait time before a word is marked<select id="sHes"><option value="3" selected>3 seconds</option><option value="4">4 seconds</option><option value="5">5 seconds</option><option value="0">Off</option></select></label>
+          <label>Retell when fewer than 40 words correct<select id="sR40"><option value="give" selected>Give the retell</option><option value="skip">Skip the retell</option></select></label>
+          <label>Scoring<select id="sListen"><option value="mic" selected>Listen with the microphone</option><option value="tap">Teacher taps errors (no microphone)</option></select></label>
+        </div>
+      </details>
+      </div>
+      <button class="big" type="submit">Start check-up</button>
+    </form>
+  </div></div></div>
+
+  <div class="goals tonly"><div class="wrap">
+    <span class="pill te">Acadience goals</span><h2 style="margin-top:10px"><span class="wavy">3rd grade goals</span></h2>
+    <p class="muted small">Benchmark goal / cut point for risk, from the Acadience Reading K–6 benchmark goals. The highlighted column is the season you picked.</p>
+    <div class="scroll"><table class="gtable" id="goalTable"></table></div>
+    <div class="card stdCard">
+      <span class="pill te">What each part measures</span>
+      <div class="stdGrid">
+        <div><b>Oral Reading Fluency</b><span>Accuracy and rate on grade-level text. Teacher rates expression.</span><i>CCSS RF.3.4 · Indiana 3.RF.5</i></div>
+        <div><b>Retell</b><span>Recalling key details and order from what was read.</span><i>CCSS RL.3.2 / RI.3.2 · Indiana 3.RC</i></div>
+        <div><b>Maze</b><span>Silent reading comprehension, using meaning to pick words.</span><i>CCSS RF.3.4c · Indiana 3.RF.5</i></div>
+        <div><b>Word Reading</b><span>Multisyllable words, affixes, and irregular words.</span><i>CCSS RF.3.3a, c, d · Indiana 3.RF.4</i></div>
+      </div>
+    </div>
+    <div class="card paperCard">
+      <div><span class="pill or">Paper copies</span><h3 style="margin:8px 0 4px">Print a backup set</h3>
+      <p class="small muted" style="margin:0">For days without computers. Uses the season and form picked above. Prints cleanly in black and white on letter paper.</p></div>
+      <div class="row">
+        <button type="button" class="alt" data-print="student">Student passages</button>
+        <button type="button" class="alt" data-print="teacher">Teacher scoring sheets</button>
+        <button type="button" class="alt" data-print="wrf">Word lists</button>
+        <button type="button" class="alt" data-print="maze">Maze + answer key</button>
+      </div>
+      <p class="small muted" id="printMsg" style="margin:0"></p>
+    </div>
+  </div></div>
+
+  <div class="hist tonly"><div class="wrap">
+    <div class="row" style="justify-content:space-between;margin-bottom:12px"><h2 style="margin:0"><span class="wavy">Saved results</span></h2>
+      <div class="row"><button class="alt" id="lockBtn" type="button">🔒 Lock teacher tools</button><button class="alt" id="copyAll" type="button">Copy all as spreadsheet rows</button><button class="alt hide" id="dlAll" type="button">Download all (.csv)</button></div></div>
+    <p class="small muted" id="copyMsg"></p>
+    <div class="hlist" id="histList"></div>
+    <p class="small muted">Results are kept in this browser on this computer only. Use Copy to paste them into a spreadsheet.</p>
+  </div></div>
+</section>
+
+<!-- ============ TEACHER PIN ============ -->
+<style>
+#pinGate{position:fixed;inset:0;z-index:50;background:var(--band);display:grid;place-items:center;padding:18px;overflow:auto}
+.pinCard{max-width:440px;width:100%;background:var(--card);border:3px solid var(--pink);border-radius:26px;padding:28px 24px;text-align:center;display:grid;gap:14px}
+.pinCard input{font-size:28px;letter-spacing:10px;text-align:center;padding:12px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+.pinCard input::placeholder{letter-spacing:normal;font-size:17px}
+.pinCard .err{color:var(--bad);font-weight:600;min-height:1.4em;margin:0}
+.pinCard .row{justify-content:center}
+.linkbtn{background:none;border:0;color:var(--soft);text-decoration:underline;font-weight:500;min-height:44px;padding:8px}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}.shake{animation:shake .3s 2}
+</style>
+<div id="pinGate" class="hide" role="dialog" aria-modal="true" aria-labelledby="pinTitle">
+  <form class="pinCard" id="pinForm" autocomplete="off">
+    <span class="pill navy" style="justify-self:center">Teacher only</span>
+    <h2 id="pinTitle" style="margin:0"></h2>
+    <p class="muted small" id="pinSub" style="margin:0"></p>
+    <input type="password" id="pin1" inputmode="numeric" pattern="[0-9]*" maxlength="8" aria-label="PIN">
+    <input type="password" id="pin2" inputmode="numeric" pattern="[0-9]*" maxlength="8" aria-label="Type the PIN again" placeholder="Type the PIN again">
+    <p class="err" id="pinErr"></p>
+    <div class="row"><button type="button" class="alt" id="pinCancel">Cancel</button><button type="submit" id="pinOk">Unlock</button></div>
+    <button type="button" class="linkbtn hide" id="pinForgot"></button>
+  </form>
+</div>
+
+<!-- ============ INTRO / DIRECTIONS ============ -->
+<style>
+.stage{min-height:100vh;display:flex;flex-direction:column}
+.topbar{background:var(--card);border-bottom:2px solid var(--line);padding:10px 0}
+.topbar .wrap{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.topbar b{font-size:18px}
+@media(max-width:600px){.topbar .wrap{flex-wrap:nowrap;gap:8px}.topbar b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dots i{width:12px;height:12px}.topbar button{min-height:40px;padding:6px 14px}
+#maze .readBar{grid-template-columns:auto minmax(0,1fr)}#maze .readBar>button{grid-column:1/-1}#maze .ring,#maze .ring svg{width:62px;height:62px}#maze .ring span{font-size:18px}}
+.dots{display:flex;gap:6px}.dots i{width:16px;height:16px;border-radius:50%;background:var(--card);border:2px solid var(--line)}.dots i.done{background:var(--teal)}.dots i.now{background:var(--pink)}
+.introBox{flex:1;display:grid;place-items:center;padding:20px 18px;background:var(--band)}
+.introCard{max-width:760px;width:100%;text-align:center;background:var(--card);border-radius:28px;border:3px solid var(--pink);padding:24px 26px}
+.introCard .emojiArt{width:96px;height:96px;margin:0 auto 4px}
+.introCard p.say{font-size:22px;line-height:1.45;margin:6px auto 18px;max-width:32ch}
+.introCard .row{justify-content:center}
+.tnote{margin-top:16px;font-size:14px;color:var(--ink);background:var(--cream);border:2px dashed var(--line);padding:12px 16px;border-radius:14px;text-align:left}
+.tnote::before{content:"Teacher tip";display:block;font-weight:800;font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--orange);margin-bottom:4px}
+</style>
+<section id="intro" class="stage hide">
+  <div class="topbar"><div class="wrap"><b class="who"></b><div class="dots" id="dots"></div><button class="alt" type="button" data-quit>Quit</button></div></div>
+  <div class="introBox"><div class="introCard">
+    <svg class="emojiArt" id="introArt" viewBox="0 0 140 140" aria-hidden="true"></svg>
+    <h2><span class="wavy" id="introTitle"></span></h2>
+    <p class="say" id="introSay"></p>
+    <div class="row"><button class="alt" type="button" id="hearBtn">🔊 Hear the directions</button><button class="big" type="button" id="introGo">I'm ready</button></div>
+    <div class="tnote" id="introNote"></div>
+  </div></div>
+</section>
+
+<!-- ============ READING (ORF / WRF) ============ -->
+<style>
+.readBar{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;padding:8px 0}
+#read .ring,#read .ring svg{width:62px;height:62px}#read .ring span{font-size:21px}
+#read .readBar button.big{min-height:52px;font-size:19px;padding:10px 26px}
+.ring{position:relative;width:86px;height:86px}
+.ring svg{width:86px;height:86px;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:9}.ring .bgc{stroke:var(--hair)}.ring .fg{stroke:var(--pink);stroke-linecap:round;transition:stroke-dashoffset .25s linear}
+.ring span{position:absolute;inset:0;display:grid;place-items:center;font-size:26px;font-weight:700}
+.status{font-size:18px;font-weight:600}
+.status small{display:block;font-weight:400;color:var(--soft);font-size:14px}
+.listen{display:inline-flex;gap:4px;align-items:end;height:22px;vertical-align:middle;margin-right:8px}
+.listen i{width:5px;background:var(--ok);border-radius:3px;height:6px}
+.listen.on i{animation:bob 0.9s ease-in-out infinite}.listen.on i:nth-child(2){animation-delay:.15s}.listen.on i:nth-child(3){animation-delay:.3s}.listen.on i:nth-child(4){animation-delay:.45s}
+@keyframes bob{50%{height:22px}}
+.paper{background:var(--card);border:3px solid var(--orange);border-radius:24px;padding:28px clamp(18px,4vw,48px);margin-bottom:18px;position:relative}
+#read .paper{padding:14px clamp(14px,3vw,40px) 10px;margin-bottom:10px}#read .ptitle{font-size:1.45em;margin:0 0 6px}
+.ptitle{font-family:var(--disp);font-size:38px;font-weight:800;margin:0 0 14px;text-align:center}
+.ptext{font-size:clamp(21px,2.5vw,27px);line-height:2;max-width:46em;margin:0 auto}
+#pBody .ptext{font-size:1em;line-height:1.75;max-width:none}#pBody .ptext p{margin:0 0 .35em}
+.ptext p{margin:0 0 .6em;text-indent:1.6em}
+.w{border-radius:6px;padding:1px 1px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.w.terr{text-decoration:underline dotted var(--bad) 3px;text-underline-offset:6px}
+.w.help{background:var(--sun);box-shadow:0 0 0 4px var(--sun)}
+.wgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px 10px;font-size:clamp(20px,2.6vw,28px);text-align:center;max-width:900px;margin:0 auto}
+#pBody .wgrid{font-size:1em;gap:.15em .4em;max-width:none;grid-template-columns:repeat(8,minmax(0,1fr))}
+@media(max-width:1000px){#pBody .wgrid{grid-template-columns:repeat(5,minmax(0,1fr))}}@media(max-width:560px){#pBody .wgrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.wgrid .w{padding:6px 2px}
+@media(max-width:560px){.wgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.helpWord{position:fixed;left:50%;top:18px;transform:translateX(-50%);background:var(--sun);color:#3a2d00;font-size:30px;font-weight:700;padding:10px 26px;border-radius:18px;box-shadow:0 8px 24px #0003;z-index:5}
+.helpWord small{display:block;font-size:13px;font-weight:500}
+.readFoot{display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between;align-items:center;padding-bottom:30px}
+.tapHint{background:var(--cream);border:2px dashed var(--line);border-radius:14px;padding:10px 14px;font-size:15px}
+.bracketAsk{position:sticky;bottom:12px;background:#1f2a44;color:var(--onbrand);padding:14px 18px;border-radius:16px;font-weight:600;text-align:center;z-index:4}
+</style>
+<section id="read" class="stage hide">
+  <div class="topbar"><div class="wrap"><b class="who"></b><div class="dots" id="dots2"></div><button class="alt" type="button" data-quit>Quit</button></div></div>
+  <div class="wrap" style="flex:1">
+    <div class="readBar">
+      <div class="ring"><svg viewBox="0 0 86 86"><circle class="bgc" cx="43" cy="43" r="37"/><circle class="fg" id="ringFg" cx="43" cy="43" r="37"/></svg><span id="ringTxt">60</span></div>
+      <div class="status" id="readStatus"></div>
+      <div><button type="button" id="readBegin" class="big">Begin</button><button class="alt hide" type="button" id="readStop">Stop</button></div>
+    </div>
+    <div class="paper" id="pPaper"><h2 class="ptitle" id="pTitle"></h2><div id="pBody"></div></div>
+    <div class="bracketAsk hide" id="bracketAsk">Teacher: tap the last word the student read.</div>
+    <div class="readFoot">
+      <div class="tapHint" id="tapHint">Teacher: tap any word the student misses to mark it. Tap again to undo.</div>
+    </div>
+  </div>
+  <div class="helpWord hide" id="helpWord"></div>
+</section>
+
+<!-- ============ RETELL ============ -->
+<style>
+.retellBox{flex:1;display:grid;place-items:center;padding:30px 18px}
+.retellCard{max-width:720px;width:100%;text-align:center;background:var(--lav);border:3px solid var(--purple);border-radius:28px;padding:36px 26px}
+.retellCard p.say{font-size:26px;line-height:1.4;margin:6px auto 22px;max-width:24ch}
+.bigRing{width:170px;height:170px;margin:0 auto 18px;position:relative}
+.bigRing svg{width:170px;height:170px;transform:rotate(-90deg)}
+.bigRing circle{fill:none;stroke-width:14}.bigRing .bgc{stroke:var(--card)}.bigRing .fg{stroke:var(--purple);stroke-linecap:round;transition:stroke-dashoffset .25s linear}
+.bigRing span{position:absolute;inset:0;display:grid;place-items:center;font-size:48px;font-weight:700}
+.retellCard .row{justify-content:center}
+.heard{min-height:3em;margin-top:18px;font-size:15px;color:var(--soft)}
+</style>
+<section id="retell" class="stage hide">
+  <div class="topbar"><div class="wrap"><b class="who"></b><div class="dots" id="dots3"></div><button class="alt" type="button" data-quit>Quit</button></div></div>
+  <div class="retellBox"><div class="retellCard">
+    <span class="pill pu">After reading</span><h2 style="margin-top:10px">Retell time!</h2>
+    <p class="say">Tell everything you remember about what you just read.</p>
+    <div class="bigRing"><svg viewBox="0 0 170 170"><circle class="bgc" cx="85" cy="85" r="74"/><circle class="fg" id="rRingFg" cx="85" cy="85" r="74"/></svg><span id="rRingTxt">30</span></div>
+    <div class="row"><button class="big" type="button" id="retellGo">Start talking</button><button class="big alt hide" type="button" id="retellDone">I'm done</button></div>
+    <div class="heard" id="heard"></div>
+  </div></div>
+</section>
+
+<!-- ============ MAZE ============ -->
+<style>
+.mazeText{font-size:clamp(19px,2.2vw,24px);line-height:2.3;max-width:46em;margin:0 auto}
+.mz{display:inline-flex;gap:4px;vertical-align:middle;background:var(--mint);border:2px solid var(--teal);border-radius:12px;padding:3px;margin:2px 2px}
+.mz button{min-height:40px;padding:4px 12px;border-radius:9px;box-shadow:none;background:var(--card);color:var(--ink);font-weight:500;font-size:inherit;border:2px solid transparent}
+.mz button[aria-pressed=true]{background:var(--brand);color:var(--onbrand)}
+.mz.rv .ok{border-color:var(--ok)}.mz.rv .no{border-color:var(--bad)}
+</style>
+<section id="maze" class="stage hide">
+  <div class="topbar"><div class="wrap"><b class="who"></b><div class="dots" id="dots4"></div><button class="alt" type="button" data-quit>Quit</button></div></div>
+  <div class="wrap" style="flex:1">
+    <div class="readBar">
+      <div class="ring"><svg viewBox="0 0 86 86"><circle class="bgc" cx="43" cy="43" r="37"/><circle class="fg" id="mRingFg" cx="43" cy="43" r="37"/></svg><span id="mRingTxt">3:00</span></div>
+      <div class="status">Tap the word that makes sense in each box.<small>Keep going until the timer ends or you finish.</small></div>
+      <button type="button" id="mazeDone" class="big alt">I'm done</button>
+    </div>
+    <div class="paper" style="border-color:var(--teal)"><h2 class="ptitle" id="mTitle"></h2><div class="mazeText" id="mBody"></div></div>
+  </div>
+</section>
+
+<!-- ============ DONE ============ -->
+<style>
+.doneBox{flex:1;display:grid;place-items:center;padding:30px 18px;background:var(--cream)}
+.doneBox .introCard p{font-size:22px}
+</style>
+<section id="done" class="stage hide">
+  <div class="doneBox"><div class="introCard">
+    <svg class="emojiArt" viewBox="0 0 140 140" aria-hidden="true"><path d="M70 12l14 30 33 4-24 23 6 33-29-16-29 16 6-33-24-23 33-4z" fill="#f6b93b" stroke="#1f2a44" stroke-width="4" stroke-linejoin="round"/></svg>
+    <h2>You did it!</h2>
+    <p>Great reading today. Let your teacher know you are finished.</p>
+    <div class="row"><button class="big" type="button" id="toReport">Teacher: see results</button></div>
+  </div></div>
+</section>
+
+<!-- ============ REPORT ============ -->
+<style>
+.rhead{background:var(--band);border-bottom:3px solid var(--pink);padding:26px 0}
+.rhead .wrap{display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;align-items:end}
+.warnbox{background:var(--cream);color:var(--ink);border:2px dashed var(--line);border-radius:14px;padding:12px 16px;font-size:15px;margin:18px 0}
+.scoreGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:18px 0}
+.sc{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:16px;display:grid;gap:4px}
+.sc .lbl{font-size:14px;color:var(--soft)}
+.sc .val{font-family:var(--disp);font-size:46px;font-weight:800;line-height:1}
+.sc .goal{font-size:13px;color:var(--soft)}
+.sc.hero{grid-column:1/-1;display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center}
+.sc.hero{background:var(--band);border-color:var(--pink);border-width:3px}.sc.hero .val{font-size:80px}
+.chip{display:inline-block;white-space:nowrap;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:600;color:#fff;justify-self:start}
+.chip.above{background:var(--above)}.chip.at{background:var(--at)}.chip.below{background:var(--below);color:#2b2100}.chip.well{background:var(--well)}.chip.na{background:var(--hair);color:var(--ink)}
+.psec{margin:22px 0}
+.psec .paper{padding:20px clamp(14px,3vw,30px);border-color:var(--line);border-width:2px}
+.ptext.rv{font-size:19px;line-height:1.9}
+.w.ok{background:light-dark(#dff3e8,#173a29)}.w.err{background:light-dark(#fbdcdc,#4a1d1d);text-decoration:line-through;text-decoration-color:var(--bad)}
+.w.after{color:var(--soft);opacity:.55}
+.w.brk::after{content:" ]";color:var(--brand);font-weight:700}
+.pstats{display:flex;flex-wrap:wrap;gap:8px 18px;margin:10px 0;font-size:15px}
+.pstats b{font-size:20px}
+.modes{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.modes button{min-height:40px;padding:6px 14px;font-size:14px}
+.rtokens{line-height:2.1;font-size:17px}
+.rt{padding:3px 5px;border-radius:6px;cursor:pointer}
+.rt.on{background:light-dark(#dff3e8,#173a29)}.rt.off{color:var(--soft);text-decoration:line-through}
+.rrow{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:10px}
+.rrow select,.rrow input{padding:8px 10px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
+.rrow input{width:90px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;color:var(--soft)}
+.legend span::before{content:"";display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:6px;vertical-align:-2px}
+.legend .l1::before{background:light-dark(#dff3e8,#173a29)}.legend .l2::before{background:light-dark(#fbdcdc,#4a1d1d)}
+</style>
+<section id="report" class="hide">
+  <div class="rhead"><div class="wrap">
+    <div><p class="muted small" style="margin:0" id="rMeta"></p><h1 id="rName" style="margin:0"></h1></div>
+    <div class="row"><button class="alt" type="button" id="rCopy">Copy scores</button><button class="alt hide" type="button" id="rDl">Download (.csv)</button><button class="alt hide" type="button" id="rPrint">Print</button><button class="alt" type="button" id="rDel">Delete</button><button type="button" id="rHome">Back to start</button></div>
+  </div></div>
+  <div class="wrap" style="padding-bottom:50px">
+    <p class="small muted" id="rCopyMsg"></p>
+    <div class="warnbox" id="rWarn"></div>
+    <div class="scoreGrid" id="rScores"></div>
+    <div id="rDetail"></div>
+  </div>
+</section>
+
+<div id="printView" aria-hidden="true"></div>
+<style>
+#printView{display:none}
+@media print{
+  @page{size:letter;margin:.55in}
+  :root{color-scheme:light}
+  body{background:#fff!important;color:#000!important;font-size:12pt}
+  body.pp>*:not(#printView){display:none!important}
+  body.pp #printView{display:block}
+  body.pr>*:not(#report){display:none!important}
+  body.pr #report button,body.pr .modes,body.pr .rrow input::placeholder{display:none!important}
+  body.pr .rhead,body.pr .sc,body.pr .sc.hero,body.pr .warnbox,body.pr .paper,body.pr .card{background:#fff!important;border-color:#000!important;box-shadow:none!important}
+  body.pr .chip{background:#fff!important;color:#000!important;border:1.5px solid #000}
+  body.pr .w.ok{background:none}body.pr .w.err{background:none;text-decoration:line-through 2px;font-weight:700}
+  body.pr .psec,body.pr .sc{break-inside:avoid}
+  body.pr .scoreGrid{grid-template-columns:repeat(3,1fr)}
+  body.pr .mz button{border:1px solid #000!important;background:#fff!important;color:#000!important}body.pr .mz button[aria-pressed=true]{font-weight:800;text-decoration:underline}
+}
+.pg{break-after:page;font-family:Inter,Arial,sans-serif;color:#000}
+.pg:last-child{break-after:auto}
+.pg .ph{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #000;padding-bottom:6px;margin-bottom:10px;gap:12px}
+.pg .ph .tag{font:800 9pt Inter,Arial;letter-spacing:.5px;text-transform:uppercase;border:1.5px solid #000;border-radius:99px;padding:3px 9px}
+.pg h1{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-size:28pt;margin:0;line-height:1}
+.pg .stu{font-size:15pt;line-height:1.7}.pg .stu p{margin:0 0 .5em;text-indent:1.5em}
+.pg .nm{display:flex;gap:18px;font-size:11pt;margin-bottom:10px}.pg .nm span{flex:1;border-bottom:1px solid #000;padding-top:14px}
+.pg table.tl{width:100%;border-collapse:collapse;font-size:11.5pt;line-height:1.38}
+.pg table.tl td{padding:1px 0;vertical-align:top}.pg table.tl td.n{width:3em;text-align:right;font-weight:700;padding-left:10px;color:#000}
+.pg .boxes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.pg .boxes div{border:1.5px solid #000;border-radius:8px;padding:6px 8px;font-size:10pt;min-height:52px}
+.pg .tally{display:grid;grid-template-columns:repeat(15,1fr);border-left:1px solid #000;border-top:1px solid #000;margin-top:6px}
+.pg .tally span{border-right:1px solid #000;border-bottom:1px solid #000;text-align:center;font-size:8.5pt;padding:2px 0}
+.pg .wl{display:grid;grid-template-columns:repeat(5,1fr);gap:0;border-top:1.5px solid #000;border-left:1.5px solid #000}
+.pg .wl span{border-right:1.5px solid #000;border-bottom:1.5px solid #000;padding:4px;text-align:center;font-size:14pt}
+.pg .wl.t span{font-size:11.5pt;padding:4px}.pg .wl .rc{font-weight:700;background:#eee}
+.pg .mzp{font-size:11.5pt;line-height:1.95}.pg .mzc{white-space:nowrap;border:1.5px solid #000;border-radius:6px;padding:1px 6px}
+.pg .mzc b{font-weight:800;text-decoration:underline}
+.pg .note{font-size:9.5pt;margin-top:10px}
+</style>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+      </html>
