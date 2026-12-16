@@ -486,14 +486,14 @@ window.__ready=true;summ();applyLock();
 /* ---------- paper copies ---------- */
 const canPrint=!INCLAUDE;
 if(canPrint)$("rPrint").classList.remove("hide");
-function lines(text,per=11){const out=[];text.split(/\n\s*\n/).forEach(par=>{const w=par.trim().split(/\s+/);for(let i=0;i<w.length;i+=per){let seg=w.slice(i,i+per);if(w.length-(i+per)>0&&w.length-(i+per)<4){seg=w.slice(i);i=w.length}out.push(seg)}});return out}
-function head(tag,title,sub){return`<div class="ph"><div><span class="tag">${esc(tag)}</span><h1>${esc(title)}</h1></div><div style="font-size:9pt;text-align:right">${esc(sub)}</div></div>`}
+function lines(text,per=12){const out=[];text.split(/\n\s*\n/).forEach(par=>{const w=par.trim().split(/\s+/);for(let i=0;i<w.length;i+=per){let seg=w.slice(i,i+per);if(w.length-(i+per)>0&&w.length-(i+per)<4){seg=w.slice(i);i=w.length}if(i===0)seg.p=1;out.push(seg)}});return out}
+function head(tag,title,sub){return`<div class="ph"><div><span class="tag">${esc(tag)}</span><h1>${esc(title)}</h1></div><div style="font-size:9pt;text-align:right;white-space:pre-line;line-height:1.35">${esc(sub)}</div></div>`}
 function buildPrint(kind){
-  const s=S.season,f=S.form,sub=`3rd grade · ${SN[s]} · Form ${f} · Taylor Tackles Everything`;let h="";
+  const s=S.season,f=S.form,sub=`3rd grade · ${SN[s]} · Form ${f}\nTaylor Tackles Everything`;let h="";
   if(kind==="student")getORF(f,s).forEach((P,i)=>{h+=`<section class="pg">${head("Passage "+(i+1),P.t,sub)}<div class="stu">${P.x.split(/\n\s*\n/).map(par=>"<p>"+esc(par.trim())+"</p>").join("")}</div></section>`});
   if(kind==="teacher")getORF(f,s).forEach((P,i)=>{let c=0;const L=lines(P.x);
     h+=`<section class="pg">${head("Teacher scoring · Passage "+(i+1),P.t,sub)}<div class="nm"><span>Student</span><span>Date</span></div>
-    <table class="tl">${L.map(seg=>{c+=seg.length;return`<tr><td>${esc(seg.join(" "))}</td><td class="n">${c}</td></tr>`}).join("")}</table>
+    <table class="tl">${L.map(seg=>{c+=seg.length;return`<tr${seg.p?' class="np"':""}><td>${esc(seg.join(" "))}</td><td class="n">${c}</td></tr>`}).join("")}</table>
     <div class="boxes"><div>Total words read</div><div>Errors</div><div>Words correct</div><div>Accuracy %</div></div>
     <div class="note"><b>Directions:</b> Start timing on the first word. Slash each error (skipped, misread, or stuck for 3 seconds: say the word). At one minute, put a bracket after the last word.</div>
     <div class="note"><b>Retell</b> (${S.retell||30} seconds): count words related to the passage. &nbsp; Quality: 1 &nbsp; 2 &nbsp; 3 &nbsp; 4 &nbsp; (circle)</div>
@@ -502,7 +502,7 @@ function buildPrint(kind){
     h+=`<section class="pg">${head("Word list","Read the Words",sub)}<div class="wl">${W.map(w=>`<span>${esc(w)}</span>`).join("")}</div></section>`;
     h+=`<section class="pg">${head("Teacher scoring","Word List",sub)}<div class="nm"><span>Student</span><span>Date</span></div><div class="wl t" style="grid-template-columns:repeat(6,1fr)">${W.map((w,i)=>`<span>${esc(w)}</span>${i%5===4?`<span class="rc">${i+1}</span>`:""}`).join("")}</div><div class="boxes"><div>Words read</div><div>Errors</div><div>Words correct</div><div>Notes</div></div><div class="note">One minute. Slash each error. Bracket the last word read. The shaded column is the running count.</div></section>`}
   if(kind==="maze"){const m=buildMaze(s);const mk=key=>m.parts.map(p=>p.text!=null?esc(p.text):`${esc(p.pre)}<span class="mzc">${m.items[p.item].opts.map(o=>key&&o===m.items[p.item].ans?`<b>${esc(o)}</b>`:esc(o)).join(" / ")}</span>${esc(p.post)}`).join(" ");
-    h+=`<section class="pg">${head("Maze · 3 minutes",m.title,`3rd grade · ${SN[s]} · Taylor Tackles Everything`)}<div class="nm"><span>Name</span><span>Date</span></div><div class="note" style="margin:0 0 6px">Read the story. Circle the word in each box that makes sense.</div><div class="mzp">${mk(false)}</div></section>`;
+    h+=`<section class="pg">${head("Maze · 3 minutes",m.title,`3rd grade · ${SN[s]}\nTaylor Tackles Everything`)}<div class="nm"><span>Name</span><span>Date</span></div><div class="note" style="margin:0 0 6px">Read the story. Circle the word in each box that makes sense.</div><div class="mzp">${mk(false)}</div></section>`;
     h+=`<section class="pg">${head("Answer key",m.title,`${m.items.length} items · score = correct − (incorrect ÷ 2), counted through the last item tried`)}<div class="mzp">${mk(true)}</div></section>`}
   return h;
 }
