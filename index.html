@@ -1499,22 +1499,22 @@ $("rPrint").addEventListener("click",()=>{document.body.classList.add("pr");setT
 window.addEventListener("afterprint",()=>document.body.classList.remove("pp","pr"));
 
 /* ---------- send finished scores to the teacher's Google Sheet ---------- */
-const SHEET_URL="PASTE_WEB_APP_URL_HERE"; /* the Web app URL from Apps Script */
-const SHEET_TOKEN="rcu-7f3k9q2m";        /* must match TOKEN in the Apps Script code */
+const SHEET_FORM="https://docs.google.com/forms/d/e/1FAIpQLSdv8_LvmAgqZCuphUYeRqrBvWmapFy1bmK1nKavnstG_FiJ4Q/formResponse"; /* hidden Google Form linked to the Data Wall */
+const SF={id:345547431,name:307978440,check:1526730846,season:130999456,date:1784093001,maze:1155786253,orf:1050480718,errors:1041404427,acc:537981381,ret:1290336168,rq:1538584119,comp:650737357,expr:1472159773,wrf:178180217};
 const SQ="rcu3.sync.pending",sTimers={};
 const sGetQ=()=>{try{return JSON.parse(localStorage.getItem(SQ)||"[]")}catch(e){return[]}};
 const sSetQ=q=>{try{localStorage.setItem(SQ,JSON.stringify(q))}catch(e){}};
 function syncMsg(t,ok){let el=$("syncMsg");if(!el){el=document.createElement("p");el.id="syncMsg";el.className="small";el.style.cssText="margin:8px 0;font-weight:600";$("rScores").parentNode.insertBefore(el,$("rScores"))}el.textContent=t;el.style.color=ok===false?"var(--bad)":ok?"var(--ok)":"var(--soft)"}
 async function sheetSend(id){
   const r=loadAll().find(x=>x.id===id);if(!r){sSetQ(sGetQ().filter(x=>x!==id));return}
-  if(!/^https:\/\/script\.google\.com\//.test(SHEET_URL)){syncMsg("The spreadsheet link isn't set up yet, so these scores were not sent.",false);return}
-  const o=summary(r),L=(m,v)=>{const l=level(m,v,r.season);return l?LV[l]:""};
-  const body={token:SHEET_TOKEN,id:r.id,name:r.name,type:r.type==="pm"?"pm":"bm",check:r.type==="pm"?"Progress check "+(r.pmi+1):"Benchmark",season:r.season,form:r.form||"A",date:r.date,
-    maze:o.maze??null,orf:o.wc??null,errors:o.err??null,acc:o.acc??null,ret:o.ret??null,rq:o.rq??null,comp:o.comp??null,expr:o.expr??null,wrf:o.wrf?o.wrf.wc:null,compStatus:L("comp",o.comp),orfStatus:L("orf",o.wc)};
+  const o=summary(r),SE={boy:"BOY",moy:"MOY",eoy:"EOY"};
+  const vals={id:r.id,name:r.name,check:r.type==="pm"?"Progress check "+(r.pmi+1):"Benchmark",season:SE[r.season]||r.season,date:r.date,
+    maze:o.maze,orf:o.wc,errors:o.err,acc:o.acc,ret:o.ret,rq:o.rq,comp:o.comp,expr:o.expr,wrf:o.wrf?o.wrf.wc:null};
+  const body=new URLSearchParams();Object.keys(SF).forEach(k=>body.append("entry."+SF[k],vals[k]==null?"":String(vals[k])));
   syncMsg("Sending scores to your spreadsheet…");
-  try{const res=await fetch(SHEET_URL,{method:"POST",body:JSON.stringify(body)});const j=await res.json();if(!j.ok)throw new Error(j.error||"error");
+  try{await fetch(SHEET_FORM,{method:"POST",mode:"no-cors",body});
     sSetQ(sGetQ().filter(x=>x!==id));
-    syncMsg(j.placed?"✓ Saved to your spreadsheet ("+j.placed+").":body.type==="pm"?"✓ Saved to the CHECK-UP LOG tab in your spreadsheet.":"✓ Sent, but the name didn't match a student. It's on the CHECK-UP LOG tab.",j.placed||body.type==="pm"?true:false);
+    syncMsg(r.type==="pm"?"✓ Sent to your spreadsheet (Form Responses tab).":"✓ Sent to your spreadsheet. It shows up on the READING CHECK-UP tab in a few seconds.",true);
   }catch(e){syncMsg("Couldn't reach the spreadsheet. It will try again next time this page opens.",false)}
 }
 window.rcuSync=r=>{const q=sGetQ();if(!q.includes(r.id)){q.push(r.id);sSetQ(q)}clearTimeout(sTimers[r.id]);sTimers[r.id]=setTimeout(()=>sheetSend(r.id),1500)};
