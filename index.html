@@ -96,14 +96,21 @@ details.set summary{cursor:pointer;font-weight:600;min-height:32px}
       <label>Your name<input type="text" id="stuName" autocomplete="off" placeholder="First name and last initial" required></label>
       <p class="small muted" id="setSummary" style="margin:-4px 0 0"></p>
       <div class="tonly tbox"><span class="pill or">Teacher tools</span>
+      <div><div style="font-weight:600;margin-bottom:6px">Check-up type</div>
+        <div class="seg" id="typeSeg"><button type="button" data-t="bm" aria-pressed="true">Benchmark</button><button type="button" data-t="pm" aria-pressed="false">Progress check</button></div>
+        <div class="small muted" style="margin-top:4px">Benchmark: 3 passages with retell, plus Maze, 3 times a year. Progress check: one 1-minute passage, given every week or two.</div></div>
+      <div class="pmOnly hide setgrid" style="margin-top:0">
+        <label>Progress check passage<select id="pmSel"><option value="auto">Next passage (automatic)</option></select></label>
+        <label>Retell after reading<select id="pmRet"><option value="skip" selected>Skip the retell</option><option value="give">Give the retell</option></select></label>
+      </div>
       <div><div style="font-weight:600;margin-bottom:6px">Time of year</div>
         <div class="seg" id="seasonSeg">
           <button type="button" data-s="boy">Fall</button><button type="button" data-s="moy">Winter</button><button type="button" data-s="eoy">Spring</button>
         </div></div>
-      <div><div style="font-weight:600;margin-bottom:6px">Form</div>
+      <div class="bmOnly"><div style="font-weight:600;margin-bottom:6px">Form</div>
         <div class="seg" id="formSeg"><button type="button" data-f="A" aria-pressed="true">Form A</button><button type="button" data-f="B" aria-pressed="false">Form B (extra)</button></div>
         <div class="small muted" style="margin-top:4px">Each form has its own 3 passages and word list for each season. Maze is the same on both.</div></div>
-      <div><div style="font-weight:600;margin-bottom:6px">What to give</div>
+      <div class="bmOnly"><div style="font-weight:600;margin-bottom:6px">What to give</div>
         <div class="checks">
           <label><input type="checkbox" id="mOrf" checked>Oral Reading Fluency + Retell</label>
           <label><input type="checkbox" id="mMaze" checked>Maze</label>
@@ -118,7 +125,7 @@ details.set summary{cursor:pointer;font-weight:600;min-height:32px}
         </div>
       </details>
       </div>
-      <button class="big" type="submit">Start check-up</button>
+      <button class="big" type="submit" id="startBtn">Start check-up</button>
     </form>
       <div class="homeinfo"><span class="mic" id="micPill"><i></i><span>Checking for the microphone…</span></span>
       <p class="small muted">The passages here are original practice passages written for this site, not the official Acadience passages, so treat results as a classroom check, not an official benchmark score.</p>
@@ -148,6 +155,54 @@ details.set summary{cursor:pointer;font-weight:600;min-height:32px}
         <button type="button" class="alt" data-print="maze">Maze + answer key</button>
       </div>
       <p class="small muted" id="printMsg" style="margin:0"></p>
+    </div>
+  </div></div>
+
+  <style>
+.pmsec{padding:10px 0 34px}
+.pmCard{display:grid;gap:14px;background:var(--lav);margin-top:14px}
+.pmTop{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.pmTop label,#pmAdd label{display:grid;gap:6px;font-weight:600}
+.pmTop select,.pmTop input,#pmAdd input,#pmAdd select{padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);min-height:46px;width:100%}
+.pmChart{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px 10px 4px}
+.pmChart svg{width:100%;height:auto;display:block}
+.pmChart text{font-family:inherit;fill:var(--ink)}
+.pmLeg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;padding:2px 6px 8px}.pmLeg span{display:inline-flex;align-items:center;gap:6px}
+.pmLeg span{white-space:nowrap}.pmLeg svg{display:inline-block;flex:none;width:14px;height:14px}.pmLeg i{display:inline-block;width:20px;height:0;border-top:3px solid}
+.pmAdv{margin:0;padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:var(--card)}
+#pmTable td button{min-height:36px;padding:4px 14px;font-size:14px}
+.pmBackup{margin-top:16px;display:grid;gap:10px;background:var(--mint)}
+.pmBackup h3,.pmBackup p{margin:0}
+#pmAdd{align-items:end}
+</style>
+  <div class="pmsec tonly"><div class="wrap">
+    <span class="pill te">Progress monitoring</span><h2 style="margin-top:10px"><span class="wavy">Progress checks</span></h2>
+    <p class="muted small">To give progress checks, choose Progress check under Teacher tools. Then pick a student here to see their words correct over time.</p>
+    <div class="card pmCard">
+      <div class="pmTop">
+        <label>Student<select id="pmStu"></select></label>
+        <label>Goal (words correct)<input type="number" id="pmGoal" min="10" max="250" inputmode="numeric"></label>
+        <label>Goal date<input type="date" id="pmGoalDate"></label>
+      </div>
+      <div id="pmChart" class="pmChart"></div>
+      <p class="small pmAdv hide" id="pmAdvice"></p>
+      <div class="scroll"><table class="gtable" id="pmTable"></table></div>
+      <details class="set"><summary>Add a score by hand (for a check given on paper)</summary>
+        <form id="pmAdd" class="setgrid">
+          <label>Student name<input type="text" id="paName" autocomplete="off" required></label>
+          <label>Date<input type="date" id="paDate" required></label>
+          <label>Passage<select id="paPass"></select></label>
+          <label>Words correct<input type="number" id="paWc" min="0" max="400" inputmode="numeric" required></label>
+          <label>Errors<input type="number" id="paErr" min="0" max="200" inputmode="numeric" value="0" required></label>
+          <button type="submit">Add score</button>
+        </form><p class="small muted" id="paMsg" style="margin:6px 0 0"></p></details>
+    </div>
+    <div class="card pmBackup">
+      <span class="pill or" style="justify-self:start">Combine computers</span>
+      <h3>See results from more than one computer</h3>
+      <p class="small muted">Scores are saved on the computer where the student read. To see everything in one place, press Save backup file on each student computer. Then open those files here with Load backup files. Nothing is sent over the internet.</p>
+      <div class="row"><button type="button" class="alt" id="bkSave">Save backup file</button><button type="button" class="alt" id="bkLoadBtn">Load backup files</button><input type="file" id="bkLoad" accept=".json,application/json" multiple class="hide"></div>
+      <p class="small muted" id="bkMsg" style="margin:0"></p>
     </div>
   </div></div>
 
@@ -406,7 +461,1067 @@ details.set summary{cursor:pointer;font-weight:600;min-height:32px}
 .pg .mzc b{font-weight:800;text-decoration:underline}
 .pg .note{font-size:9.5pt;margin-top:7px}
 </style>
-<script src="data.js"></script>
-<script src="app.js"></script>
+<script>
+{
+/* ---------------- DATA: original passages ---------------- */
+const ORF={
+boy:[
+{t:"The Pumpkin Patch Plan",x:`Every October, Leo and his father drove out to Miller Family Farm to choose a pumpkin for their front porch. This year Leo had an ambitious plan. He was determined to find the biggest pumpkin in the entire patch.
+
+When they arrived at the farm, Leo grabbed a wooden wagon and started marching down the long, crowded rows. He noticed short pumpkins, skinny pumpkins, and lumpy pumpkins covered with bumps. Some were bright orange, while a few were pale and almost white. Unfortunately, none of them seemed nearly big enough.
+
+At the very end of the last row, Leo suddenly stopped. Resting in the mud was a pumpkin so enormous that it looked like an orange boulder. Leo tried to lift it, but it would not budge at all. His father chuckled and attempted it too. Together they carefully rolled it toward the wagon, one gentle push at a time.
+
+Halfway down the row, the pumpkin tumbled into a muddy puddle and got stuck. Leo noticed a flat board lying beside the path and slid it underneath one end. His father pushed while Leo pulled, and with a loud squish, the pumpkin popped free. Several other families stopped picking to watch, and a few of them even clapped and cheered.
+
+By the time they reached the wagon, both of them were covered in dirt. The farmer walked over and smiled proudly. He explained that it was the largest pumpkin he had grown all season. He even helped them lift it into the back of their truck.
+
+That evening Leo and his father carved a gigantic face into their pumpkin. They gave it a wide, toothy smile and two triangle eyes. When they placed a candle inside, the entire porch glowed. Leo announced that next year his plan would be even bigger.`},
+{t:"How Squirrels Get Ready for Winter",x:`If you look outside in the autumn, you might notice squirrels racing up and down the trees. They are not simply playing. Squirrels are extremely busy preparing for the cold months ahead.
+
+Squirrels eat nuts, seeds, acorns, and other plant foods. In the fall there is plenty to eat, but in the winter food can be difficult to find. To prepare, squirrels gather extra food and hide it away. Many squirrels dig small holes in the ground and bury one nut at a time. A single squirrel can bury thousands of nuts in just one season.
+
+How do squirrels locate their food again? Scientists believe squirrels depend on their memory and their powerful sense of smell. They can even smell a nut that is buried beneath the snow. Still, squirrels do not recover every nut they hide. The forgotten nuts can sprout into new trees in the spring. That means squirrels help plant forests without even realizing it.
+
+Squirrels also build nests to stay warm. A squirrel nest is called a drey. It is made of twigs, leaves, and moss packed tightly together. Dreys are usually located high in the branches of a tree. On especially cold days, a squirrel may remain inside its drey and wrap its fluffy tail around its body like a blanket.
+
+Not every squirrel buries its food in the ground. Red squirrels often collect pinecones in one enormous pile near the bottom of a tree. Flying squirrels sometimes tuck nuts into holes in tree trunks. Each type of squirrel has its own method of saving food, but they all share the same goal. They want to have enough to eat until spring returns.
+
+So the next time you observe a squirrel in a hurry, remember that it is working hard to prepare for winter.`},
+{t:"Maya Learns to Ride",x:`Maya had a shiny blue bicycle with silver streamers attached to the handlebars. There was just one problem. She did not know how to ride it without training wheels.
+
+On Saturday morning, her older sister Ana removed the training wheels. Maya felt her stomach flip nervously. She climbed onto the seat and gripped the handlebars tightly. Ana held the back of the seat and walked beside her. Maya pushed the pedals, and the bicycle wobbled from side to side.
+
+After a few attempts, Maya tipped over into the grass. She was not hurt, but she felt like giving up completely. Ana sat down beside her. She explained that she had fallen many times when she was learning, too. The secret, Ana said, was to look straight ahead instead of down at your feet.
+
+Maya climbed back onto the bicycle. This time she kept her eyes on the enormous oak tree at the end of the sidewalk. She pedaled faster and faster, and the bicycle stopped wobbling. Maya called out to Ana, but Ana did not answer. When Maya glanced back, she discovered that her sister was standing far behind her, clapping and cheering.
+
+Maya was riding all by herself! She rode to the oak tree, turned around carefully, and rode all the way back. For the rest of the afternoon, she rode up and down the street until it was time for dinner.
+
+At dinner, Maya described her exciting day to her parents. She showed them the grass stains on her knees from when she had fallen. Her father said that the stains were proof that she never gave up. That night, Maya parked her bicycle beside the front door. She could hardly wait to ride it to the park with Ana the following morning.`}],
+moy:[
+{t:"The Snow Fort",x:`Snow had fallen steadily all night. When Sam looked out his bedroom window in the morning, the entire yard was covered in a thick white blanket. The radio announcer said there would be no school. Sam cheered and hurried to find his boots.
+
+His friend Kayla, who lived next door, was already outside rolling a snowball across her yard. The snowball grew bigger with every turn. Suddenly Sam had a terrific idea: they could use giant snowballs to build an enormous fort.
+
+The two friends worked together all morning. They rolled snowballs until they were too heavy to push any farther. Then they arranged them in a circle and packed snow into the cracks. Kayla carved a doorway on one side. Sam used a bucket to make blocks for the top of the walls. When they finally finished, the fort was taller than both of them.
+
+Inside the fort, it was quiet and peaceful. The thick walls blocked the wind, so it did not feel as cold. Sam brought out two old pillows, and Kayla carried over a jar of crackers. They sat inside and watched the snowflakes continue falling past the doorway.
+
+In the afternoon, Sam's mother came outside with two cups of hot cocoa. She said it was the most impressive fort she had ever seen. Sam and Kayla grinned at each other. They decided that tomorrow they would build a tunnel connecting the fort to Kayla's back porch.
+
+The next morning, the sun was shining, and the air was even colder. Sam and Kayla grabbed two shovels and started digging. Digging the tunnel was exhausting work, and their arms grew tired. Twice the roof collapsed, and they had to begin again. By lunchtime, they could crawl all the way from the fort to the porch. Kayla's little brother was the first visitor to try it.`},
+{t:"Animals That Sleep Through Winter",x:`Winter can be a hard time for many animals. The days are short, the air is cold, and food is hard to find. Some animals solve this problem by sleeping through the coldest part of the year. This long, deep sleep is called hibernation.
+
+When an animal hibernates, its body slows down. Its heart beats much more slowly than usual. It takes fewer breaths, and its body gets colder. Because its body is working so slowly, the animal needs very little energy. It can live for months without eating.
+
+Before hibernation begins, animals must get ready. Many of them eat as much as they can in the fall. The extra food is stored in their bodies as fat. During the winter, their bodies slowly use up this fat for energy. By spring, a hibernating animal may weigh much less than it did in the fall.
+
+Animals look for safe places to hibernate. Ground squirrels dig burrows deep under the ground. Bats hang upside down in quiet caves. Some frogs even hibernate at the bottom of ponds or under piles of leaves.
+
+Not all animals that sleep through the winter stay asleep the whole time. Some, like chipmunks, wake up every few days. They eat a little of the food they stored in their burrows and then fall back asleep. Some bats also wake up once in a while to move to a new spot in the cave. When spring comes and the weather warms up, these animals wake up hungry and ready to eat.
+
+Many people think bears hibernate, but scientists are not so sure. Bears sleep for a long time, but their bodies do not cool down as much as the bodies of smaller animals. Bears can also wake up more easily. Either way, all of these animals have clever ways to make it through the winter.`},
+{t:"A Gift for Grandma",x:`Grandma's birthday was only one week away, and Jada wanted to give her something special. Unfortunately, she had just three dollars in her piggy bank. That was not enough to buy a nice present at the store.
+
+Jada thought about the problem for a long time. Then she remembered that Grandma loved birds. Every morning Grandma sat beside the kitchen window and watched them hop around the yard. Jada decided to make a bird feeder herself.
+
+With help from her father, Jada found an empty milk carton in the recycling bin. They rinsed it out and cut a small window on two opposite sides. Jada painted the carton bright yellow and decorated the edges with red flowers. Her father poked a hole near the top and tied a piece of string through it. Finally, Jada filled the bottom with birdseed.
+
+On the day of the party, Jada handed Grandma the gift. It was wrapped in newspaper and decorated with a big green bow. Grandma unwrapped it slowly and carefully. When she saw the feeder, her eyes filled with happy tears. She said it was the most thoughtful present she had ever received.
+
+The next morning, Grandma hung the feeder outside the kitchen window. Before long, a bright red cardinal landed on the roof of the carton. Then two little sparrows arrived to eat. Grandma telephoned Jada to describe every bird that visited. Jada felt proud that her simple gift had made such a big difference.
+
+A few weeks later, Grandma mailed Jada a letter. Inside was a drawing of a blue jay perched on the feeder. Grandma explained that the birds had eaten all the seeds, and she needed a refill. Jada and her father filled a bag with sunflower seeds. Jada also started working on a second feeder, this time for her own backyard.`}],
+eoy:[
+{t:"From Tadpole to Frog",x:`A frog does not begin its life looking like a frog. Instead, its body changes shape several times as it grows. This amazing series of changes is called metamorphosis.
+
+A frog begins as a tiny egg. Female frogs lay hundreds or even thousands of eggs in ponds and quiet streams. The eggs are soft and clear, similar to little balls of jelly. They usually float together in large clusters. Inside each egg, a tiny tadpole begins to develop.
+
+After about one or two weeks, the tadpoles hatch. A young tadpole looks more like a fish than a frog. It has a round head and a long tail for swimming. It breathes underwater using gills, exactly like a fish. Tadpoles spend their days eating plants and tiny pieces of food floating in the water.
+
+As the weeks pass, the tadpole begins to transform. First, two back legs start to grow. Next, two front legs appear. At the same time, its tail starts to shrink and its gills gradually disappear. The tadpole develops lungs so that it can breathe air.
+
+While these changes are happening, the tadpole's mouth becomes wider and its stomach changes, too. Young tadpoles eat mostly plants, but a growing frog begins to eat tiny insects and worms. During this period, you might notice a young frog swimming to the surface of the pond to take a gulp of air with its new lungs.
+
+Eventually, the young frog is ready to leave the water. It climbs onto land with a short stub of a tail. Soon the tail disappears completely. Now the frog can hop, capture insects with its sticky tongue, and swim with its powerful back legs. When it is fully grown, it may produce tadpoles of its own, and the entire life cycle will begin again.`},
+{t:"The Class Garden",x:`When spring finally arrived, Mr. Park announced that his class would plant a vegetable and flower garden behind the school. Everyone was excited, especially Omar, because he had never grown anything before.
+
+The class worked together to prepare the garden. First they pulled out the weeds and raked the dirt until it was smooth and even. Then each student received a small paper cup with a seed inside. Omar's seed was a sunflower. He pushed it gently into the soil, covered it up, and gave it a drink from the watering can.
+
+Every day after lunch, Omar checked on his sunflower. For the entire first week, absolutely nothing happened, and Omar worried that his seed was broken. Mr. Park reminded him that seeds need patience, sunlight, and water. Omar continued watering it anyway.
+
+One morning, Omar discovered a tiny green sprout poking out of the ground. He shouted so loudly that the whole class came running to see it. Over the next few weeks, the sprout grew taller and taller. Soon it was taller than Omar's knees, and then it was taller than his shoulders.
+
+In May, a hungry rabbit discovered the garden. It nibbled the lettuce and chewed on the bean plants. The class was upset, but Mr. Park suggested a solution. Together they built a short fence out of wire and wooden stakes around the edges of the garden. After that, the rabbit stayed away. Omar was relieved that his sunflower was already too tall for a rabbit to reach.
+
+By the last week of school, Omar's sunflower was the tallest plant in the entire garden. Its bright yellow petals faced the sun like a giant smile. Mr. Park took a photograph of Omar standing proudly beside it. Omar decided that he would plant a whole row of sunflowers at home this summer.`},
+{t:"How Kites Fly",x:`On a windy spring day, you might see colorful kites dancing high in the sky. Kites appear simple, but they fly because of several important scientific ideas about air.
+
+A kite has a lightweight frame covered with paper, plastic, or cloth. A long string is attached to the front of the kite. When the wind blows against the kite, the moving air pushes on its surface. Because the kite is tilted at an angle, some of that push lifts it upward. This upward force is called lift.
+
+At the same time, other forces are pulling on the kite. Gravity pulls the kite down toward the ground. The wind also pushes the kite backward, and this force is called drag. The string holds the kite in position and prevents it from blowing away. A kite stays in the air when the lift is strong enough to overcome gravity.
+
+Many kites have a long tail, which helps keep the kite steady so that it does not spin or flip over. Without a tail, some kites would twist in circles and crash to the ground.
+
+Not every day is suitable for flying a kite. If there is too little wind, the kite will drop out of the sky. If the wind is too powerful, the string may snap or the kite may break apart. The best days have a steady, gentle breeze. It is also important to fly kites in open fields, far away from trees and electrical power lines.
+
+People have flown kites for more than two thousand years. Long ago, kites were used to send signals and to measure distances. Later, scientists used kites to carry instruments that studied the weather. Today, most people fly kites simply for entertainment. The next time the wind is blowing, try flying a kite and observe these forces at work.`}]};
+
+const MAZE={"boy": {"t": "The Busy Beaver", "x": "Beavers are some of the best builders in the animal world. They live near rivers and streams {across|pencil|sang} many parts of North America. A {beaver|window|quickly} has large front teeth that never {stop|blue|table} growing. It uses these sharp teeth {to|her|sky} chew through trees and branches. Beavers {drag|happy|cloud} the branches into the water to {build|green|lunch} a dam. The dam blocks the {stream|sing|yellow} and makes a calm pond behind {it|ran|soft}. In the middle of the pond, {beavers|sleepy|under} build a home called a lodge. {The|Jump|Soft} lodge is made of sticks, mud, {and|sit|very} stones packed together. Its door is {under|eat|kite} the water, so enemies cannot easily {get|sad|pillow} inside. Beavers are strong swimmers with {webbed|laughing|forgot} back feet. Their flat tails help {them|purple|sang} steer through the water. When a {beaver|sky|slowly} senses danger, it slaps its tail {on|cup|happy} the water to warn the others. {Beavers|Pencils|Quickly} also store branches at the bottom {of|run|green} the pond. In winter, when ice {covers|sleepy|door} the pond, they swim out and {eat|pretzel|loud} the bark. Beavers are most active {at|dog|jump} night. During the day, they often {rest|purple|spoon} inside the lodge where it is {safe|sing|carrot} and dry. A young beaver is {called|sandwich|climb} a kit. Kits stay with their {parents|sneeze|loudly} for about two years. They learn {how|shiny|basket} to cut trees, build dams, and {find|helmet|chair} food. When they are grown, they {leave|window|ladder} to start families of their own. {A|Run|Under} beaver family can live in the {same|giggle|mitten} lodge for many years. Their ponds {also|kite|sleep} make homes for fish, frogs, ducks, {and|raccoon|very} other animals. That is why many {people|button|slowly} say beavers help the whole forest."}, "moy": {"t": "The Lost Mitten", "x": "Nora loved her red mittens more than anything. Her aunt had knitted them for {her|jump|green}, and they had tiny white snowflakes {on|ate|blue} the cuffs. One cold afternoon, Nora {walked|purple|spoon} home from school through the park. {When|Table|Happy} she reached her front door, she {noticed|carrot|slowly} something terrible. One of her mittens {was|sky|jump} missing. Nora ran back to the {park|sing|very} as fast as she could. She {looked|pencil|green} under the benches and behind the {slide|eat|softly}. She searched near the frozen pond {and|cup|sleepy} along the snowy path. The mitten {was|bird|sing} nowhere to be found. The sun {was|lamp|eat} starting to set, so Nora walked {home|cup|loud} sadly. That night she could not {stop|table|purple} thinking about her mitten. The next {morning|waffle|softly}, Nora left early for school. As {she|button|run} passed the park gate, she saw {something|quickly|popcorn} red on top of the fence {post|pancake|happy}. It was her mitten! Someone had {found|blue|lantern} it and placed it there so {she|window|banana} would see it. Nora put on {the|zipper|very} mitten and smiled. When she got {to|cat|spaghetti} school, she wrote a thank you {note|run|raccoon} and taped it to the gate. {A|Trumpet|Under} few days later, Nora found a {reply|sneeze|quickly} taped under her note. It was {written|pretzel|walrus} in neat blue letters. The stranger {said|pencil|bucket} they had seen the mitten lying {in|blanket|tuba} the snow on their morning walk. {They|Pickle|Sandwich} knew someone would be missing it, {so|hat|wagon} they put it where it could {be|sky|rocket} seen. At the bottom of the {note|lizard|slowly} was a drawing of a smiling {snowman|helmet|under}. Nora kept the note in her {desk|giraffe|loudly} all winter. Every time she wore {her|ran|volcano} red mittens, she remembered that small {acts|napkin|robot} of kindness can make a big {difference|slept|kazoo}."}, "eoy": {"t": "How Rainbows Form", "x": "A rainbow is one of the most beautiful sights in the sky. Many people see rainbows after a {summer|sing|quickly} storm when the sun comes out {again|table|eat}. Rainbows form when sunlight shines through {drops|sang|purple} of water in the air. Sunlight {looks|carrot|under} white, but it is really made {of|run|sky} many colors mixed together. When light {enters|pencil|happy} a raindrop, it bends and slows {down|cup|green}. Each color bends a slightly different {amount|sing|quickly}. This bending spreads the colors apart. {The|Jump|Under} light then bounces off the back {of|sat|blue} the raindrop and comes out again. {When|Table|Purple} millions of raindrops do this at {the|eat|very} same time, we see a band {of|ran|soft} colors. The colors of a rainbow {always|pencil|raccoon} appear in the same order. Red {is|sky|popcorn} on the outside of the arch, {and|cup|jump} violet is on the inside. In {between|sneeze|feather} are orange, yellow, green, and blue. {To|Lamp|Happy} see a rainbow, you must stand {with|pretzel|blue} the sun behind you. The rain {must|saddle|softly} be in front of you. Sometimes {you|quietly|upon} can even see a second, fainter {rainbow|toaster|slowly} above the first one. In the {second|ladder|mitten} rainbow, the colors are in the {opposite|robot|cloudy} order. Rainbows are not only seen {after|carrot|green} storms. You might spot one near {a|walrus|hammer} waterfall, where tiny drops of water {fill|crayon|lizard} the air. You can also see {small|teapot|cactus} rainbows in the spray of ocean {waves|blanket|slowly}. Long ago, people told stories to {explain|puddle|sneaker} rainbows because they did not understand {how|zipper|sleepy} they formed. Today scientists know that {a|run|very} rainbow is really a full circle {of|sat|napkin} light. We usually see only part {of|pickle|kazoo} the circle because the ground is {in|noodle|peanut} the way. From an airplane, people {can|helmet|broom} sometimes see the whole round rainbow!"}};
+
+const WRF={
+boy:"the and was can see big run sat hop red not get had fun yes cup dog sun bed top jump stop went help just fast milk sock hand last wish ship chip that them then with this from have said they what were your some come play green tree sleep keep seed rain wait train paint boat road coat snow grow slow cake make bike time home rope cute tune park car farm horn corn bird girl turn under after over water sister better window rabbit happy funny little party baby candy kitten basket garden napkin pencil picnic nut".split(" "),
+moy:"of to you are one two who does once because people friend school again around always another could would should thought brought through enough laugh night light bright high sight child mind wild find kind house mouse cloud found shout brown crown town flower power moon spoon broom book look foot wood stood toy boy coin point noise chair stair hair care share bear wear dream bread head ready heavy weather breakfast caught taught bought autumn launch fault saw draw straw crawl hawk yawn reach teach beach peach chase glass dress grass across quickly slowly safely sunny cloudy feather breath".split(" "),
+eoy:"beautiful important different together remember another everything sometimes something nobody nothing somewhere quietly carefully suddenly really finally probably special picture adventure creature nature treasure measure pleasure question answer believe favorite enormous delicious curious famous nervous dangerous thousand million hundred island knife knight write wrong gnaw thumb climb lamb listen castle whistle honest hour edge bridge judge badge giraffe gentle giant circle city center bicycle science ocean caution station motion action vacation mention fraction section discover dolphin elephant alphabet photograph telephone unhappy rewrite preview careless helpful fearless kindness darkness unlock sunflowers tomorrow yesterday caterpillar watermelon butterfly kangaroo microscope telescope recycle universe".split(" ")};
+const ORF_B={
+boy:[
+{t:"Apple Picking Day",x:`On the first cool Saturday of autumn, Grace and her grandfather drove to the apple orchard. Rows of trees stretched across the hillside, and every branch was heavy with fruit. Grandpa handed Grace a basket and told her to fill it with the most delicious apples she could find.
+
+Grace wandered beneath the trees and looked up. Some apples were bright red, while others were green with yellow streaks. She reached for one, but it was too high. Grandpa demonstrated how to use a long pole with a small basket attached to the end. She hooked the pole around an apple and gave it a gentle twist. The apple dropped directly into the basket.
+
+Soon Grace was picking apples as quickly as she could. She discovered that the sweetest apples were often near the top of the tree, where they received the most sunlight. By lunchtime her basket was so full that Grandpa had to help her carry it.
+
+Before they left, they stopped at the orchard store. The air smelled like cinnamon and warm sugar. Grandpa bought a jug of cold cider, and Grace selected two apple donuts.
+
+On the drive home, Grace balanced the basket of apples on her lap. She counted them one by one and discovered that they had picked thirty-two apples. Grandpa said that was too many for two people to eat. Grace had an idea. They could bake a pie tonight and share the remaining apples with their neighbors.
+
+That evening they used their apples to bake a pie. Grace rolled out the dough, and Grandpa carefully sliced the apples. When the pie came out of the oven, the entire kitchen smelled wonderful. Grace declared that it was the most delicious pie she had ever tasted.`},
+{t:"Why Leaves Change Color",x:`In the fall, many trees put on a colorful show. Their green leaves turn yellow, orange, and red before they float to the ground. Have you ever wondered why this happens?
+
+During spring and summer, leaves are busy making food for the tree. They use sunlight, water, and air to produce sugar. To do this, leaves need a green material called chlorophyll. There is so much chlorophyll in a leaf that it hides every other color. That is why most leaves look green all summer long.
+
+As autumn arrives, the days become shorter and the nights get cooler. Trees begin to prepare for winter. They stop making food, and the chlorophyll in their leaves slowly breaks down. Once the green fades away, the yellow and orange colors that were hiding underneath can finally be seen.
+
+Red and purple leaves are a little different. Some trees produce new red colors in the fall when sugar becomes trapped inside their leaves. Sunny days and cool nights help make these colors even brighter. That is why some years have more colorful leaves than others.
+
+Different kinds of trees turn different colors. Maple trees can turn brilliant red or orange. Birch and aspen trees usually turn yellow. Oak trees often turn red or brown, and some hold on to their dry leaves for most of the winter. Pine trees and other evergreens keep most of their needles all year, so they remain green even in the snow.
+
+Eventually the tree seals off each leaf where it connects to the branch. The leaves dry out and drop to the ground. The bare tree rests through the winter. When spring returns, new green leaves will grow, and the entire cycle will start over.`},
+{t:"The Big Audition",x:`Mrs. Lopez announced that the third grade would perform a play about a brave little turtle. Anyone who wanted a part could audition on Friday afternoon. Ben wanted to be the turtle more than anything, but he was extremely shy. Just imagining himself standing on the stage made his hands sweaty.
+
+That evening Ben told his mother about the play. She asked him what frightened him the most. Ben admitted that he was afraid he would forget his lines in front of everyone. His mother smiled and offered to help him practice.
+
+All week long, Ben rehearsed the turtle's lines. He recited them while he brushed his teeth and while he walked the dog. He even practiced in front of his little sister, who clapped enthusiastically every single time. By Thursday night, he had memorized every word.
+
+On Friday, Ben waited in the hallway with the other students. When Mrs. Lopez called his name, his legs felt wobbly. He walked onto the stage, took a deep breath, and pictured his little sister clapping. He said his first line loudly and clearly, and the rest of the words came easily.
+
+All weekend, Ben wondered who would get the part of the turtle. Plenty of other students had auditioned, and some of them were very talented. His mother reminded him that the most important thing was that he had been brave enough to try. On Sunday night, Ben was too nervous to sleep. He kept wondering whose name would appear next to the word turtle.
+
+On Monday, Mrs. Lopez posted the cast list on the classroom door. Ben slowly ran his finger down the list. Next to the word turtle was his name! Ben could not stop grinning. He had been courageous, just like the turtle in the play.`}],
+moy:[
+{t:"The Skating Lesson",x:`Every winter the town flooded the big field behind the library to create an outdoor ice rink. This year Lily's aunt promised to teach her how to skate. Lily had watched skaters glide gracefully around the rink, and it looked effortless.
+
+When Lily stepped onto the ice, her feet slid in two different directions. She grabbed the wall and held on tightly. Her aunt laughed kindly and skated over to help. She instructed Lily to bend her knees and stretch her arms out like the wings of an airplane.
+
+Lily released the wall and took one tiny step, and then she carefully took another. She wobbled unsteadily, but she did not fall. Her aunt demonstrated how to push off with one foot and glide on the other. Push and glide, push and glide. Gradually Lily began to move across the ice.
+
+Then Lily hit a bumpy spot and landed right on her bottom on the cold, hard ice. She wanted to cry, but her aunt helped her up and explained that every skater falls. The important part, she said, is getting back up again.
+
+They sat on a bench to rest for a few minutes. Lily noticed a little boy who was even younger than she was. He fell down three times, and each time he jumped right back up with an enormous smile. Lily laughed and decided that if he could do it, so could she. She tightened her laces and stepped back onto the ice.
+
+When Lily tried again, she remembered to bend her knees. She pushed and glided all the way around the rink without stopping once. Her cheeks were pink from the cold, and her nose was running, but she did not care. When they finally went home for hot vegetable soup, Lily was already asking when they could return.`},
+{t:"Penguins in the Cold",x:`Penguins are birds, but they cannot fly. Instead, they are excellent swimmers. Many kinds of penguins live in some of the coldest places on Earth. How do they survive in all that ice and snow?
+
+Penguins have several layers of protection. Their feathers are short and packed tightly together. The feathers overlap like shingles on a roof, which keeps out wind and water. Underneath their skin, penguins have a thick layer of fat that holds in body heat. Penguins also spread oil from a special gland near their tail over their feathers. The oil makes them waterproof.
+
+Emperor penguins live in Antarctica, where winter storms can be extremely fierce. To stay warm, enormous groups of emperor penguins huddle together. They stand close in a tight bunch and take turns moving from the chilly outside edge to the warm middle. This way, no penguin has to stay in the freezing wind for too long.
+
+Penguins are designed for life in the water. Their bodies are smooth and shaped like a torpedo. Their wings work like flippers to help them swim quickly. They catch fish, squid, and tiny shrimp-like animals called krill.
+
+Emperor penguins have an unusual way to care for their eggs. The father balances the egg on top of his feet and covers it with a warm flap of skin. He protects the egg for about two months while the mother travels to the ocean to find food.
+
+When the chick hatches, the father feeds it a small amount of food from his throat. Soon the mother returns from the ocean, and she takes over feeding the chick. The father has not eaten for months, so he is very hungry. He walks to the ocean to eat. After that, both parents take turns caring for the chick until it is ready to swim.`},
+{t:"When the Lights Went Out",x:`The wind howled all evening, and snow piled up against the windows. Marcus was finishing his homework at the kitchen table when the lights suddenly flickered. Then, with a soft click, the entire house went dark.
+
+For a moment nobody said a word. Then Marcus heard his father open a drawer. A bright beam of light filled the room as his father switched on a flashlight. The storm had knocked down a power line, and the electricity was out.
+
+At first Marcus was worried. The house was getting colder, and there was no television to watch. His mother had a clever idea. She brought out a stack of blankets and built a fort in front of the fireplace. Dad started a crackling fire, and soon the living room felt warm and cozy.
+
+The family ate peanut butter sandwiches by the light of the fire. Afterward they played a board game, using the flashlight to see the pieces. Marcus won two games in a row. Then his father told hilarious stories about when he was a boy, and everyone laughed until their stomachs hurt.
+
+After the games, Marcus looked out the window. The entire street was dark, and the snow glowed beneath the moon. He could see candles flickering in the windows of the neighbors' houses. His mother warmed a pot of milk over the fire. They all snuggled under the blankets and listened to the wind.
+
+Late that night, the lights suddenly blinked back on. The refrigerator began to hum, and the heater started up again. Marcus's mother asked if he wanted to sleep in his own bed. Marcus shook his head. He wanted to stay in the blanket fort, because it had turned out to be the most memorable night of the entire winter.`}],
+eoy:[
+{t:"Thunderstorms",x:`On a hot summer afternoon, the sky can change very quickly. White puffy clouds grow taller and darker. The wind picks up, and soon you hear a low rumble in the distance. A thunderstorm is on its way.
+
+Thunderstorms usually form on warm, humid days. The sun heats the ground, and the warm air near the ground begins to rise. As it rises, the air cools, and the water vapor in it turns into tiny droplets that form a cloud. If the air continues rising, the cloud can grow taller than a mountain.
+
+Inside a storm cloud, drops of water and bits of ice constantly bump into each other. All of this bumping builds up electricity in the cloud. When enough electricity builds up, it jumps from the cloud in a giant spark called lightning. A bolt of lightning is hotter than the surface of the sun.
+
+Lightning heats the surrounding air so quickly that the air expands with a loud boom. That sound is thunder. Because light travels faster than sound, you see lightning before you hear thunder. You can count the seconds between the flash and the boom to estimate how far away the storm is.
+
+Some thunderstorms bring more than rain and lightning. Powerful winds can knock down tree branches. Some storms drop hail, which is made of balls of ice. Hail forms when strong winds carry raindrops high into the freezing top of the cloud. Most hail is the size of a pea, but some hailstones can be as big as a baseball.
+
+Thunderstorms can be dangerous, so it is important to stay safe. If you hear thunder, go inside a building or a hard-topped car immediately. Stay away from tall trees and water. Wait at least thirty minutes after the last thunder before you go back outside to play.`},
+{t:"The Lemonade Stand",x:`On the first warm day of summer, Ella and her brother Max decided to open a lemonade stand. They wanted to earn enough money to purchase a new soccer ball for the neighborhood games.
+
+First they created a plan. Max designed a sign with big blue letters, and Ella wrote the price at the bottom. Their mother helped them squeeze a bag of lemons, and they stirred in sugar and cold water. Ella tasted it and made a face. It was much too sour, so they added a little more sugar until it was perfect.
+
+They set up a small table at the end of the driveway. For the first hour, only one customer stopped by. Max felt discouraged and wanted to quit. Ella had an idea. She baked a plate of cookies with their father and added them to the stand. She also moved the table into the shade of an enormous maple tree.
+
+Soon people started arriving. A man walking his dog bought two cups. A group of children riding bicycles bought cookies and lemonade. Even the mail carrier stopped for a refreshing drink. By late afternoon, the pitcher was empty, and so was the cookie plate.
+
+Ella and Max counted their money on the kitchen table. They had earned enough for the soccer ball, with a little extra left over. They decided to donate the extra money to the animal shelter down the street.
+
+The next day, Ella and Max walked to the shelter with their mother. A volunteer thanked them and showed them a room full of puppies and kittens. Max asked if they could help out sometime. The volunteer explained that they could come back on Saturdays to play with the animals. Ella and Max agreed that their lemonade stand had been an excellent idea.`},
+{t:"Honeybees at Work",x:`A honeybee may be tiny, but it is an extremely hard worker. Honeybees live together in large groups called colonies. A single colony can contain tens of thousands of bees, and every bee has a job to do.
+
+Each colony has one queen bee. The queen is the largest bee in the hive, and her job is to lay eggs. She can lay more than a thousand eggs in a single day. Most of the other bees in the hive are female worker bees. There are also a few male bees called drones.
+
+Worker bees perform many different jobs during their lives. Young workers clean the hive and feed the baby bees. Later they build wax combs, guard the entrance, and fan their wings to keep the hive cool. The oldest workers fly outside to collect nectar and pollen from flowers.
+
+When a worker bee discovers a good patch of flowers, she flies back to the hive and performs a special dance. The dance tells the other bees which direction to fly and how far to travel. Scientists call this the waggle dance.
+
+Honeybees also cooperate to stay warm in winter. Bees do not hibernate during the cold months. Instead, they huddle together in a tight ball in the middle of the hive. The bees shiver their wing muscles to produce heat, and they take turns moving from the chilly outside of the ball to the warm center.
+
+Bees turn the nectar they collect into honey, which they store in the wax combs to eat during the winter. As bees travel from flower to flower, they also carry pollen. This helps plants produce seeds and fruit. Many of the foods we eat would not grow without the help of busy honeybees.`}]};
+const WRF_B={
+boy:"is in it at on up us am an as did bat fox hen jet log mud nap pig rug six van web zip yet bug cat dig fan hug kit bath fish shop map when much rich duck sick back pond tent lamp gift belt nest crab flag frog drum swim plan step clap trip hid here there where pet mop good walk talk ride kite lake game name rose note mule bone feet week leaf meat mail day cub pay wet goal toe glow show shirt fork star chart nurse winter jog sunset muffin pocket cabin sled pine".split(" "),
+moy:"also every many very only buy busy done gone cookie four other mother brother father both most bounce shower chalk palm might fight sigh dawn roof soon tooth cook hook wool sauce pout ground sound cow plow owl join boil soil royal enjoy pause spread fair scare square pear heart learn earth worm word world large charge thread gem fudge ridge quiet shiny hiker robot tiger spider music paper lazy carrot lettuce pillow ribbon kitchen chicken jacket rocket pretzel huge cube tube stew grew chew threw blue clue true glue toast float coach throat flight sweater knee kneel lunch bench".split(" "),
+eoy:"although instead several either neither whose busy truly excitement measurement restaurant knowledge wrinkle gnome sign design rhythm laughter information rough cough tough daughter celebration naughty dictionary straight neighbor eight weigh vein obey prey ceiling receive chief field shield piece niece geography official patient ancient region vision decision television explosion invention direction attention mission permission position discussion impossible comfortable valuable incredible terrible sensible disagree misplace nonstop overflow underground preheat reorder midnight homework gentleman astronaut surprise imagine celebrate continue mysterious temperature furniture unusual dinosaur tornado volcano hurricane gravity energy history library calendar umbrella magnetic orchestra syllable triangle mosquito exhausted squirrel tongue wreath".split(" ")};
+
+const PM=[
+{t:"The Missing Library Book",x:`Every Thursday, Nadia's class visited the school library. This week she had checked out a thick mystery book about a detective who solved puzzles in a lighthouse. Nadia loved it so much that she carried it everywhere she went.
+
+On Wednesday night, Nadia searched for the book so she could return it the next morning. It was not in her backpack. It was not on her bookshelf or under her bed. Nadia felt her heart begin to pound. The librarian, Mrs. Ortiz, had reminded everyone to take good care of library books.
+
+Nadia decided to think like the detective in her story. She closed her eyes and tried to remember every place she had read the book. She had read it at breakfast, in the car, and on the porch swing after school. She inspected the kitchen table first, but she only discovered a pile of envelopes. Next she searched the car, but she discovered nothing except an old granola bar wrapper.
+
+Finally, Nadia hurried outside to the porch swing. The cushion looked lumpy on one side. When she lifted it, there was the book, safe and dry. Her little brother had hidden it there during a game of hide-and-seek.
+
+The next morning, Nadia returned the book to Mrs. Ortiz and explained the whole adventure. The librarian laughed and said that Nadia had solved a real mystery. Then she handed Nadia the second book in the series. Nadia promised that this time she would keep it in one special place.
+
+That afternoon, Nadia made a bright paper sign that said Library Books Live Here. She taped it to a basket beside her bed. Her brother asked if the basket could be a new hiding spot, but Nadia shook her head and smiled.`},
+{t:"Octopuses",x:`An octopus is one of the most unusual animals in the ocean. It has a soft, rounded body and eight long arms. An octopus uses its arms to crawl along the sea floor. Each arm is covered with round suckers that help the octopus grab food and hold onto rocks. The suckers can even taste whatever they touch.
+
+Octopuses do not have any bones. Their bodies are soft and bendy. They can squeeze through very small openings. An octopus can slip into a narrow crack between rocks to hide from danger or to search for a meal.
+
+These animals are also masters of disguise. Special cells in their skin allow them to change color in less than a second. An octopus can turn brown to match the sand or become spotted to blend in with a pile of rocks. Some kinds can even change the texture of their skin so that it looks bumpy like coral.
+
+When a hungry shark or eel comes near, an octopus has another trick. It squirts a cloud of dark ink into the water. The ink confuses the enemy, and the octopus quickly jets away by shooting water out of its body.
+
+Octopuses have some amazing body parts that people do not have. They have three hearts that pump their blood, and their blood is blue instead of red. Scientists think octopuses are very smart. In aquariums, octopuses have learned to open jars, solve puzzles, and even recognize the people who feed them.
+
+Most octopuses live alone and hunt at night. They eat crabs, clams, shrimp, and small fish. Many kinds of octopuses live for only one or two years. During that short life, they keep exploring, hiding, and surprising everyone who studies them.`},
+{t:"Camping Under the Stars",x:`Last summer, Diego went camping for the first time with his aunt and his cousin Mia. They drove for three hours to a beautiful state park surrounded by enormous pine trees. The campsite was next to a sparkling lake, and Diego could hear birds calling in every direction.
+
+The first important job was assembling the tent. Aunt Rosa unrolled the bundle of fabric and poles on the ground. Diego and Mia connected the poles and slid them through the loops. Twice the tent collapsed, and both cousins laughed so hard they had to sit down. On the third try, the tent finally stood up straight.
+
+Next they collected small sticks and branches for a campfire. Aunt Rosa explained that a fire must always be built inside a fire ring and watched by an adult. She showed the children how to stack the wood so air could flow underneath. Soon the fire was crackling, and they roasted hot dogs on long metal forks.
+
+After dinner, the sky slowly turned from orange to purple to black. Diego had never seen so many stars before. At home, the streetlights made the sky look gray. Here, thousands of stars glittered like tiny diamonds. Aunt Rosa pointed out the Big Dipper and showed them how to find the North Star.
+
+Later, they carefully toasted marshmallows until they were golden brown. Mia accidentally set hers on fire, so she blew it out and ate it anyway. Before bed, everyone poured water on the campfire and stirred the ashes until they were cold.
+
+That night, Diego lay in his sleeping bag listening to frogs croaking near the lake. He had worried that camping might be scary. Instead, it turned out to be one of the most peaceful nights of his life.`},
+{t:"Hummingbirds",x:`Hummingbirds are the smallest birds in the world. The tiniest kind, called the bee hummingbird, is only about two inches long. Many kinds of hummingbirds weigh less than a nickel.
+
+These little birds got their name from the humming sound their wings make. A hummingbird's wings beat so quickly that they look like a blur. Many hummingbirds flap their wings more than fifty times every second. Their wings can twist at the shoulder, so hummingbirds can do things other birds can't. They can hover in one place, fly straight up, and even fly backward.
+
+All of that flying uses a lot of energy. When a hummingbird is flying, its heart can beat more than one thousand times a minute. To stay alive, a hummingbird must eat many times an hour. It drinks sweet nectar from flowers using its long, thin beak and a tongue shaped like a tiny straw. Hummingbirds also catch small bugs and spiders to eat.
+
+As a hummingbird drinks, pollen from the flower sticks to its head and beak. When it visits the next flower, some of that pollen rubs off. In this way, hummingbirds help flowers make seeds.
+
+At night, a hummingbird saves energy by going into a deep sleep called torpor. Its body gets cooler, and its heartbeat slows down. In the morning, the bird warms up again and goes looking for breakfast.
+
+Some hummingbirds also take very long trips. Every fall, many ruby-throated hummingbirds fly south to Mexico and Central America for the winter. Some of them cross the Gulf of Mexico without stopping, a journey of about five hundred miles. If you want hummingbirds to visit your yard, plant bright red or orange flowers, and watch for a flash of shiny feathers.`},
+{t:"The Science Fair",x:`Every spring, Ms. Carter's third grade class held a science fair. This year, Jamal wanted to answer a question that had been puzzling him for weeks. Do plants actually need sunlight to grow, or do they only need water?
+
+Jamal planned his experiment carefully. He planted bean seeds in four matching cups filled with the same kind of soil. He placed two cups on the sunny kitchen windowsill. He put the other two cups inside a dark closet. Every other day, he gave each cup exactly the same amount of water.
+
+For the first few days, absolutely nothing seemed to happen, but then tiny sprouts appeared in all four cups. Jamal was surprised that the seeds in the closet had sprouted too. He carefully measured each plant with a ruler and wrote the numbers in his science notebook.
+
+After two weeks, the differences were easy to see. The plants on the windowsill were short, sturdy, and bright green. The plants in the closet were tall and skinny, and their leaves were pale yellow. They had stretched upward as if they were searching for light. Jamal learned that seeds can use the food stored inside them to sprout, but growing plants need sunlight to stay healthy.
+
+Jamal made a bright poster with photos, charts, and his numbers. He practiced explaining his project to his parents until he could do it without looking at his notes.
+
+On the day of the fair, the judges asked Jamal many questions. He answered each one clearly and showed them his notebook. At the end of the afternoon, Ms. Carter announced the winners. Jamal received a blue ribbon for the best experiment. He decided that next year he would test whether music helps plants grow.`},
+{t:"How Bridges Stay Up",x:`Bridges help people cross rivers, valleys, and busy highways. Some bridges are short enough to walk across in a few steps, while others stretch for miles. Engineers plan each bridge with care so that it can hold heavy loads without falling down.
+
+The simplest kind of bridge is a beam bridge, which is made of a long, flat piece called a beam that rests on supports at each end. A log lying across a stream is a natural beam bridge. Longer beam bridges need extra supports in the middle, because a long beam can bend and sag under heavy weight.
+
+An arch bridge has a curved shape underneath it. When cars or people cross the bridge, the arch pushes the weight outward and down toward the ground at each end. People in ancient Rome built arch bridges out of stone more than two thousand years ago, and some of those bridges are still standing today.
+
+A suspension bridge can stretch across very wide spaces. It usually has two tall towers with thick steel cables draped between them. Smaller cables hang down from the main cables and hold up the road. The Golden Gate Bridge in San Francisco is one of the most famous suspension bridges in the world.
+
+Engineers must think about more than just weight. Strong winds can make a bridge sway, and hot and cold weather can make the parts grow and shrink. They test their plans with computers and models before building begins.
+
+You can explore how bridges work at home. Try building a bridge between two stacks of books using paper, straws, or craft sticks. Then add pennies one at a time to discover how much weight your bridge can hold.`},
+{t:"Grandpa's Fishing Trip",x:`Before sunrise on Saturday, Grandpa knocked gently on Lucy's bedroom door. Today was the fishing trip he had been promising her all summer. Lucy jumped out of bed, pulled on her sneakers, and grabbed the yellow hat Grandpa had given her for her birthday.
+
+They drove to a quiet lake surrounded by cattails and tall grass. A thin layer of mist floated above the water. Grandpa carried the fishing poles and a small tackle box, while Lucy carried a cooler filled with sandwiches and lemonade.
+
+Grandpa showed Lucy how to bait her hook with a worm. At first she wrinkled her nose, but then she decided that a real fisher should be brave. Next, Grandpa taught her how to cast her line. Her first cast landed in the weeds right beside the dock. Her second cast tangled around her own feet. On the third try, the line sailed out over the water and landed with a tiny splash.
+
+Then they waited. Grandpa explained that fishing takes patience. They watched a heron wade along the shore and listened to frogs croaking in the cattails. After almost an hour, Lucy felt a sharp tug on her line. Her pole bent toward the water. Grandpa coached her to reel slowly and steadily. Finally, a shiny bluegill flopped onto the dock.
+
+Lucy admired the fish's orange belly and colorful scales. Grandpa helped her remove the hook carefully. Together they decided to release the fish so it could keep growing. Lucy gently lowered it into the water and watched it swim away.
+
+On the drive home, Lucy announced that fishing was her new favorite hobby. Grandpa smiled and promised that they would return next weekend.`},
+{t:"Sea Turtles",x:`Sea turtles have lived in the ocean for millions of years. They swam in the seas even when dinosaurs walked on land. Today there are seven kinds of sea turtles, and they can be found in warm oceans all around the world.
+
+Unlike land turtles, sea turtles cannot pull their heads and legs inside their shells. Instead, they have smooth, flat shells that help them glide through the water. Their front legs are shaped like flippers, which they use like wings to swim. Sea turtles must come to the surface to breathe air, but they can hold their breath for a long time while they rest underwater.
+
+Each kind of sea turtle eats its own foods. Green sea turtles mostly eat seagrass and algae. Leatherback turtles eat jellyfish. Other kinds eat crabs, shrimp, and sponges.
+
+Female sea turtles spend most of their lives at sea, but they return to land to lay their eggs. Many travel back to the same beach where they hatched years earlier. At night, a mother turtle crawls onto the sand and digs a deep hole with her back flippers. She lays about one hundred eggs, covers them with sand, and returns to the ocean.
+
+About two months later, the baby turtles hatch. They dig their way out of the sand, usually at night, and scurry toward the water. The babies find the sea by heading toward the brightest light, which is often the moon shining on the waves.
+
+Many kinds of sea turtles are now endangered. Plastic bags floating in the ocean can look like jellyfish, and turtles sometimes swallow them by mistake. People can help by picking up trash and turning off beach lights during nesting season.`},
+{t:"The New Neighbor",x:`When the moving truck pulled up next door, Kenji pressed his face against the living room window. For months the house had been empty, and he had hoped that a family with kids would move in. Soon a girl about his age climbed out of a car, holding a cage with a gray rabbit inside.
+
+Kenji wanted to say hello, but he suddenly felt shy. What if the girl did not want to be friends? He watched as the movers carried boxes, a couch, and a bicycle with purple tassels into the house.
+
+That evening, Kenji's mother suggested they bake cookies for the new neighbors. Kenji measured the flour and sugar while his mother cracked the eggs. When the cookies were finished, they arranged them on a plate and covered them with a napkin.
+
+Kenji carried the plate next door and rang the doorbell. The girl opened the door. Kenji took a deep breath and introduced himself. The girl smiled and said her name was Priya. She explained that her family had moved all the way from Ohio, and she did not know anyone in the neighborhood yet.
+
+Priya invited Kenji inside to meet her rabbit, whose name was Pancake. Pancake hopped across the kitchen floor and sniffed Kenji's shoelaces. Kenji laughed and told Priya about his own pet goldfish. They discovered that they both loved drawing comics and riding bikes.
+
+Before Kenji went home, Priya asked whether he would show her the neighborhood park the next day. Kenji agreed immediately. Kenji's mother waved from the porch, and Kenji waved back proudly. As he walked back across the yard, he realized that being brave for just one moment had helped him make a brand new friend.`},
+{t:"How Maple Syrup Is Made",x:`Have you ever poured sweet, sticky syrup over a stack of pancakes? Real maple syrup comes from the sap of maple trees. Making it takes a lot of time, patience, and hard work.
+
+Native American people were the first to learn how to turn maple sap into sugar. Later, settlers from Europe learned how to do it from them. Today, maple syrup is made in the northeastern United States and in Canada, where many sugar maple trees grow.
+
+Sap is the watery liquid that flows inside a tree. It carries sugar that the tree made and stored during the summer. In late winter and early spring, the weather is just right for collecting sap. The nights must be freezing cold, and the days must be warm and sunny. These changes in temperature help the sap flow up and down inside the tree.
+
+To collect the sap, workers drill a small hole into the trunk of a maple tree. They tap a spout into the hole, and the sap drips out into a bucket or flows through plastic tubes. A healthy tree is not harmed by tapping, and the small hole heals over time. A large tree may have two or three taps, but a small tree gets only one.
+
+Fresh sap looks like water. It tastes only a little sweet. To turn it into syrup, workers boil the sap in large, flat pans. As it boils, the water rises into the air as steam, and the sap slowly becomes thicker, darker, and sweeter. It takes about forty gallons of sap to make just one gallon of syrup.
+
+Finally, the syrup is filtered and poured into bottles. The next time you taste maple syrup, remember how much work went into every delicious drop.`},
+{t:"The Spelling Bee",x:`Ava had practiced for the school spelling bee every single night for a month. Her dad quizzed her at dinner, and her older brother quizzed her during car rides. She had studied hundreds of words, from simple ones like garden to tricky ones like necessary.
+
+On the morning of the spelling bee, Ava's stomach felt full of butterflies. Twelve nervous students sat in a row of chairs on the auditorium stage. The principal stood at a microphone holding a long list of words. Ava searched the crowd until she spotted her family waving from the third row.
+
+The first round was surprisingly easy. Ava spelled the word thunder without any trouble. In the second round, she correctly spelled bicycle. One by one, other students made mistakes and returned to their seats. Soon only four spellers remained.
+
+In the fifth round, the principal gave Ava the word celebrate. Ava's mind suddenly went blank. She asked the principal to repeat the word and use it in a sentence. Then she remembered a trick her dad had taught her. She whispered the word to herself in small parts. Slowly and carefully, she spelled it correctly.
+
+Finally, only Ava and a fourth grader named Marcus were left. Marcus misspelled the word tomorrow by leaving out an r. Ava knew that if she spelled her next word correctly, she would win. Her word was adventure. She spelled each letter loudly and clearly.
+
+The audience burst into applause. Ava had won the spelling bee! She received an impressive trophy and a dictionary with her name printed on the cover. When she found Marcus afterward, she told him he had been a great competitor. He grinned and said he would practice even harder next year.`},
+{t:"Dolphins",x:`Dolphins are some of the smartest and most playful animals in the ocean. They live in water and look a little like fish, but dolphins are mammals. Like people, they breathe air, have warm blood, and feed their babies milk.
+
+A dolphin breathes through a blowhole on the top of its head. When it swims to the surface, it quickly breathes out and then takes a fresh breath of air. Dolphins can hold their breath for several minutes while they dive for food.
+
+Dolphins usually live in groups called pods. Members of a pod hunt together and protect one another. They also help care for baby dolphins, which are called calves. A baby dolphin stays close to its mother for several years. Dolphins communicate using clicks, squeaks, and whistles. Scientists have found that each dolphin has its own special whistle, almost like a name.
+
+Dolphins have an amazing way of finding food in dark or cloudy water. They make clicking sounds that travel through the water and bounce off objects. When the echoes come back, the dolphin can tell the size and shape of a fish and where it is. This skill is called echolocation.
+
+Because dolphins need to breathe, they cannot fall into a deep sleep the way people do. Instead, a dolphin rests one half of its brain at a time. The other half stays awake to help it swim to the surface and watch for danger.
+
+Dolphins are famous for leaping out of the water, riding waves, and playing with seaweed. Some even swim alongside boats. Sadly, dolphins can become tangled in fishing nets or harmed by pollution. Many people are working to keep dolphins safe so these clever animals can keep exploring the ocean.`},
+{t:"The Class Pet Escape",x:`On Monday morning, Mr. Hughes made a terrible discovery. The door of the hamster cage was open, and Peanut, the class hamster, was gone. The students gasped, because everyone loved Peanut, especially Rosa, who had taken him home over the weekend.
+
+Mr. Hughes asked the class to stay calm and think carefully. Hamsters are small and quick, and they like to hide in dark, cozy places where nobody can find them. He divided the students into teams and gave each team a different part of the classroom to search.
+
+Rosa's team searched the reading corner. They looked under the beanbag chairs and behind the bookshelves, but they only found a lost pencil and a crumpled spelling test. Another team checked the cubbies and found nothing but backpacks and lunch boxes. A third team crawled under every desk. Everyone was starting to feel worried.
+
+Then Rosa had a clever idea. She remembered that Peanut loved sunflower seeds. She placed a few seeds in a small pile near the middle of the room. The class sat silently and watched, but for several minutes, nothing happened.
+
+Suddenly, there was a tiny rustling sound inside the art supply cabinet. A small brown nose poked out from behind a box of crayons. Peanut crept slowly toward the sunflower seeds, his whiskers twitching. Rosa gently scooped him up in her hands while the class cheered quietly so they would not frighten him.
+
+Mr. Hughes checked the cage and found that the latch was loose. He fixed it with a small piece of wire and thanked Rosa for her clever plan. That afternoon, the class wrote a story called The Great Hamster Escape. Rosa drew the pictures, and she made sure Peanut was the hero. Peanut curled up in his cage and fell fast asleep.`},
+{t:"Monarch Butterflies",x:`Every fall, millions of orange and black monarch butterflies begin a long trip. They fly south from Canada and the United States to the mountains of central Mexico. Some monarchs travel nearly three thousand miles to reach their winter home.
+
+A monarch begins its life as a tiny egg on a milkweed plant. Milkweed is the only plant that monarch caterpillars eat. After a few days, a small caterpillar hatches and starts munching on the leaves. The caterpillar grows quickly and sheds its skin several times. Its body is covered with bright yellow, black, and white stripes.
+
+After about two weeks, the caterpillar hangs upside down from a leaf or stem. It forms a hard green case called a chrysalis. Inside, its body changes in amazing ways. About ten days later, an adult butterfly crawls out. It pumps fluid into its wings, waits for them to dry, and then flies away to drink nectar from flowers.
+
+The milkweed that caterpillars eat has poison in it. The poison does not hurt the monarch, but it makes the butterfly taste terrible to birds. A monarch's bright colors warn hungry animals to stay away.
+
+Most monarchs live only a few weeks. But the butterflies that hatch at the end of summer are different. They can live for about eight months. These are the monarchs that make the long trip to Mexico. They spend the winter packed together on fir trees. Sometimes they cover whole branches. In spring, they fly north again and lay eggs along the way.
+
+There are fewer monarchs now than there used to be, partly because there is less milkweed. Families can help by planting milkweed and other flowers in their gardens. Then they can watch for caterpillars all summer long.`},
+{t:"Building a Treehouse",x:`For years, Owen had dreamed of having a treehouse in the giant oak tree behind his house. Last spring, his mother finally agreed to help him build one, but first they needed a plan.
+
+Owen sketched his ideas on graph paper. He wanted a platform, four walls, a slanted roof, and a rope ladder. His mother explained that the treehouse should be low enough to be safe but high enough to feel special. Together, they measured the branches and decided to build the platform about six feet above the ground.
+
+At the hardware store, they bought wooden boards, screws, and a box of safety goggles. Owen's mother showed him how to use a tape measure and a level. She ran the power saw, while Owen held the boards steady and handed her the screws. Before each cut, Owen measured every board twice, because his mother said that mistakes would waste good wood.
+
+Building the platform took an entire weekend. They attached strong beams to the trunk and laid boards across the top. Next they built the walls, leaving space for a door and a square window. Owen painted the walls dark green so the treehouse would blend in with the leaves.
+
+The roof was the hardest part, and twice the boards slipped, so they had to start over. Owen felt frustrated, but his mother reminded him that real builders make mistakes too. On their third try, the roof fit perfectly.
+
+Finally, Owen tied the rope ladder to the platform and climbed inside. He hung a small sign over the door that said Owen's Hideout. That evening, he invited his best friend over to read comic books by flashlight. Owen decided that every scraped knuckle and wobbly board had been worth it.`},
+{t:"The Moon",x:`On a clear night, the moon is usually the brightest object in the sky. It looks as if it shines with its own light, but it actually does not make any light at all. Instead, the moon reflects light from the sun, the way a mirror reflects light from a lamp.
+
+Scientists believe the moon formed billions of years ago, possibly when an enormous object crashed into the young Earth. The moon travels around Earth about once every month. As it moves, we see different amounts of its sunlit side. These changing shapes are called phases. When we cannot see the moon at all, it is called a new moon. A few days later, a thin curved sliver called a crescent appears. Over the next two weeks, the moon grows until we can see the entire bright circle, which is called a full moon.
+
+The surface of the moon is covered with powdery gray dust and rocks. It also has thousands of round holes called craters. Craters formed when space rocks crashed into the moon long ago. Because the moon has no air or wind, footprints left on its surface can last for millions of years.
+
+The moon is a very different place from Earth. There is no air to breathe and no liquid water to drink. Daytime on the moon is hotter than boiling water, and nighttime is colder than anywhere on Earth. The moon's gravity is also much weaker. A person who weighs sixty pounds on Earth would weigh only about ten pounds on the moon.
+
+In 1969, astronauts landed on the moon for the first time. Neil Armstrong became the first person to walk on its dusty surface. Today, scientists are planning new missions so that people can explore the moon again.`},
+{t:"A Trip to the Farmers Market",x:`Every Saturday morning in summer, Hannah and her mother walked to the farmers market downtown. Rows of white tents lined both sides of the street, and the air smelled like fresh bread and ripe strawberries. Hannah loved helping her mother choose food for the week.
+
+Their first stop was a table piled high with vegetables. A farmer named Mr. Brooks said he had picked it all early that morning. Hannah chose a bunch of carrots with their feathery green tops still attached. Her mother picked out tomatoes, cucumbers, and a head of crisp lettuce. Hannah held the carrots like a bunch of flowers.
+
+Next they visited a stand that sold honey in glass jars. The beekeeper let Hannah taste a tiny spoonful. It was golden, sweet, and slightly flowery. The beekeeper said the taste of honey depends on which flowers the bees visit. Hannah's mother bought a jar of clover honey to use in her tea.
+
+Hannah's favorite booth belonged to a woman who baked giant cinnamon rolls. The line was long, but Hannah waited patiently. The rolls smelled warm and sweet. When it was finally her turn, she counted out her own money and paid for two rolls, one for herself and one for her mother.
+
+Before they left, Hannah saw a table full of tiny plants in small pots. A young farmer was selling herbs like basil, mint, and parsley. Hannah asked if she could grow her own herbs on their apartment balcony. Her mother agreed, and Hannah picked out a small basil plant.
+
+On the walk home, Hannah carried the basil carefully in both hands. She planned to water it every morning. Someday, she thought, she might sell her own plants at the farmers market.`},
+{t:"Spiders and Their Webs",x:`Many people think spiders are insects, but they belong to a different group of animals. Insects have six legs and three body parts. Spiders have eight legs and only two body parts. Most spiders also have eight eyes, although many of them cannot see very well.
+
+All spiders can make silk. The silk comes out of small body parts called spinnerets near the back of the spider's body. Spider silk starts out as a liquid, but it hardens into a thread as soon as it is pulled out. For its weight, spider silk is stronger than steel.
+
+Spiders use silk in many different ways. Some spiders spin beautiful round webs called orb webs. The spider begins by stretching a thread between two branches. Then it adds more threads like the spokes of a wheel. Finally, it spins a sticky spiral that winds around and around. When an insect flies into the web, it gets stuck, and the spider feels the vibration through the threads.
+
+Some spiders even eat their old webs so they can reuse the silk. Not every spider catches food in a web. Wolf spiders chase their prey across the ground. Jumping spiders sneak up on insects and pounce on them from several inches away. Other spiders hide in burrows and wait for insects to walk past.
+
+Spiders also use silk to wrap their eggs, to build shelters, and to travel. Some baby spiders release long silk threads that catch the wind. The breeze carries them through the air to new homes, sometimes for many miles.
+
+Although some people are afraid of spiders, most spiders are harmless to humans. In fact, spiders are helpful because they eat flies, mosquitoes, and other insects that can damage gardens and crops.`},
+{t:"The Rainy Field Day",x:`For weeks, the students at Lincoln Elementary had been counting down the days until field day. There would be sack races, a tug-of-war, and a giant water balloon toss. Evan had been practicing his running every afternoon in the backyard.
+
+On the morning of field day, Evan woke up to the sound of rain drumming on his window. He rushed to look outside. Dark clouds covered the entire sky, and puddles were already forming on the sidewalk. Evan's shoulders slumped. He was sure field day would be canceled.
+
+When he arrived at school, the principal made an announcement over the loudspeaker. Field day would not be canceled. Instead, it would take place inside the gym and the hallways. The students looked at one another with surprise.
+
+The teachers had planned some clever indoor games. In the gym, students raced while balancing beanbags on their heads. In the hallway, they crawled through tunnels made from cardboard boxes. The cafeteria became a station for a paper airplane contest. Even the teachers participated enthusiastically, wearing silly costumes and cheering for every team. Evan's airplane glided all the way across the room and landed beside the lunch counter.
+
+The final event was an indoor tug-of-war. Evan's class pulled against Ms. Reed's class. Both teams grunted and strained as the rope moved back and forth. Finally, Evan's class gave one enormous pull, and the other team slid across the line.
+
+At the end of the day, every student received a ribbon. Evan's class also won a trophy for teamwork. As Evan walked to the bus, he noticed that the rain had stopped and a rainbow had appeared. He decided that a rainy field day had been just as fun as a sunny one.`},
+{t:"How Crayons Are Made",x:`Crayons are one of the most popular art supplies in the world. Almost every classroom has a box of them. Have you ever wondered how these colorful sticks are made?
+
+Most crayons are made from a type of wax called paraffin. The wax comes to factories in big trucks or train cars. The wax arrives as a hot liquid and is stored in heated tanks so that it stays melted.
+
+To make a crayon, workers mix the melted wax with colored powder called pigment. Each color has its own recipe. Some crayons need only one pigment, while others need several pigments mixed together. Workers stir it until the color is the same all the way through. Some crayons even have glitter mixed in.
+
+Next, the colored wax is poured onto a large mold. The mold is a metal table with thousands of small holes shaped like crayons. Cold water flows underneath the mold to help the wax cool and harden quickly. After a few minutes, the crayons are pushed up out of the holes. Any broken or imperfect crayons are melted and used again, so very little wax is wasted.
+
+Then the crayons are checked one by one. A machine wraps each crayon in a paper label. The label shows the name of the color and helps keep fingers clean. Finally, another machine sorts the crayons and places them into boxes. A box of sixty-four crayons may contain colors with interesting names, like sky blue, sunset orange, and forest green.
+
+Children have been coloring with crayons for more than a hundred years. The first boxes made for schools held only eight colors. Today, companies make hundreds of different colors, and factories can produce millions of crayons every single day.`}];
+const getORF=(f,s)=>(f==="B"?ORF_B:ORF)[s],getWRF=(f,s)=>(f==="B"?WRF_B:WRF)[s];
+
+const G={ /* [boy,moy,eoy] */
+comp:{n:"Reading Composite",above:[289,349,405],at:[220,285,330],below:[180,235,280]},
+orf:{n:"ORF Words Correct",above:[90,105,118],at:[70,86,100],below:[55,68,80]},
+acc:{n:"ORF Accuracy",above:[98,99,99],at:[95,96,97],below:[89,92,94],pct:1},
+ret:{n:"Retell",above:[33,40,46],at:[20,26,30],below:[10,18,20]},
+rq:{n:"Retell Quality",above:[99,99,99],at:[2,2,3],below:[1,1,2]},
+maze:{n:"Maze Adjusted",above:[11,16,23],at:[8,11,19],below:[5,7,14]}};
+const SI={boy:0,moy:1,eoy:2},SN={boy:"Fall",moy:"Winter",eoy:"Spring"},SL={boy:"Beginning of year",moy:"Middle of year",eoy:"End of year"};
+const LV={above:"Above Benchmark",at:"At Benchmark",below:"Below Benchmark",well:"Well Below Benchmark"};
+function level(m,v,s){const g=G[m],i=SI[s];if(v==null||isNaN(v))return null;if(v>=g.above[i])return"above";if(v>=g.at[i])return m==="rq"?"at":"at";if(v>=g.below[i])return"below";return"well"}
+
+/* ---------------- helpers ---------------- */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const NUM={"0":"zero","1":"one","2":"two","3":"three","4":"four","5":"five","6":"six","7":"seven","8":"eight","9":"nine","10":"ten","11":"eleven","12":"twelve","20":"twenty","100":"hundred","1000":"thousand","2000":"two"};
+const HG=["to too two","there their theyre","for four fore","know no","right write","hear here","see sea","by buy bye","ate eight","one won","new knew","blue blew","through threw","wood would","made maid","tail tale","sun son","flour flower","whole hole","weak week","road rode","pair pear","our hour","dear deer","night knight","red read","plain plane","sale sail","its it","mr mister","ok okay","oclock","dont do","whats what"];
+const HM={};HG.forEach(g=>{const a=g.split(" ");a.forEach(w=>HM[w]=a[0])});
+const ONES=["zero","one","two","three","four","five","six","seven","eight","nine","ten","eleven","twelve","thirteen","fourteen","fifteen","sixteen","seventeen","eighteen","nineteen"],TENS=["","","twenty","thirty","forty","fifty","sixty","seventy","eighty","ninety"];
+const ORD={1:"first",2:"second",3:"third",4:"fourth",5:"fifth",6:"sixth",7:"seventh",8:"eighth",9:"ninth",10:"tenth",11:"eleventh",12:"twelfth",20:"twentieth",100:"hundredth"};
+function n2w(n){if(n<20)return[ONES[n]];if(n<100)return n%10?[TENS[Math.floor(n/10)],ONES[n%10]]:[TENS[n/10]];if(n<1000){const h=[ONES[Math.floor(n/100)],"hundred"];return n%100?h.concat(n2w(n%100)):h}if(n<1e6){const t=n2w(Math.floor(n/1000)).concat(["thousand"]);return n%1000?t.concat(n2w(n%1000)):t}if(n<1e9){const m=n2w(Math.floor(n/1e6)).concat(["million"]);return n%1e6?m.concat(n2w(n%1e6)):m}return[String(n)]}
+function yearW(n){return n>=1100&&n<2000&&n%100?n2w(Math.floor(n/100)).concat(n%100<10?["oh",ONES[n%100]]:n2w(n%100)):null}
+function alts(w){if(/^[0-9]+$/.test(w)){const n=+w,a=[n2w(n).join("")],y=yearW(n);if(y)a.push(y.join(""));return a}return[w,canon(w)]}
+const FILL=new Set(["um","uh","umm","uhh","er","erm","ah","hmm","mm","mhm","uhm"]);
+function norm(w){w=w.toLowerCase().replace(/[’'`]/g,"").replace(/[^a-z0-9]/g,"");return NUM[w]||w}
+function canon(w){return HM[w]||w}
+function lev(a,b){if(Math.abs(a.length-b.length)>1)return 2;const m=[];for(let i=0;i<=a.length;i++){m[i]=[i];for(let j=1;j<=b.length;j++)m[i][j]=i?Math.min(m[i-1][j]+1,m[i][j-1]+1,m[i-1][j-1]+(a[i-1]===b[j-1]?0:1)):j}return m[a.length][b.length]}
+let NAMES=new Set();
+function same(a,b){if(!a||!b)return false;if(a[0]==="#")[a,b]=[b,a];if(b[0]==="#"){const A=alts(a);return b.slice(1).split("|").some(x=>A.includes(x))}a=canon(a);b=canon(b);if(a===b)return true;if(NAMES.has(a)&&b.length>=3&&a[0]===b[0]&&Math.abs(a.length-b.length)<=1&&lev(a,b)<=(a.length>=5?2:1))return true;return a.length>=6&&b.length>=6&&lev(a,b)<=1}
+function toks(t){const out=[];t.replace(/[-–—/]/g," ").split(/\s+/).forEach(raw=>{const c=raw.replace(/[^0-9A-Za-z,’']/g,"").replace(/,$/,"");let m;if(/^[0-9]{1,3}(,[0-9]{3})+$|^[0-9]+$/.test(c)){const n=+c.replace(/,/g,""),y=yearW(n),w=n2w(n),v=[w.join("")];if(y)v.push(y.join(""));if(w[0]==="one"&&/^(hundred|thousand|million)$/.test(w[1]||"")){v.push(w.slice(1).join(""),"a"+w.slice(1).join(""))}out.push("#"+v.join("|"));return}if((m=c.match(/^([0-9]+)(st|nd|rd|th)$/i))&&ORD[+m[1]]){out.push(ORD[+m[1]]);return}const n=norm(raw);if(n&&!FILL.has(n))out.push(n)});return out}
+function multi(wn,p,T,i){const A=alts(wn[p]);let s=T[i];for(let k=2;k<=7&&i+k<=T.length;k++){s+=T[i+k-1];if(A.includes(s))return k;if(s.length>40)break}return 0}
+function multiP(wn,p,t){const C=t[0]==="#"?t.slice(1).split("|"):[t];let s=wn[p];for(let k=2;k<=4&&p+k<=wn.length;k++){s+=wn[p+k-1];if(C.includes(s))return k}return 0}
+function median(a){a=a.filter(v=>v!=null).slice().sort((x,y)=>x-y);if(!a.length)return null;if(a.length===2)return Math.round((a[0]+a[1])/2);return a[Math.floor(a.length/2)]}
+function rng(seed){let s=seed>>>0;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
+function hash(str){let h=2166136261;for(const c of str)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0}
+
+/* ---------------- alignment of speech to text ---------------- */
+function align(wn,text,forced){
+  const N=wn.length,st=new Uint8Array(N),T=toks(text);let p=0;
+  for(let i=0;i<T.length;i++){
+    let t=T[i],used=false;
+    while(p<N&&forced.has(p)){st[p]=2;if(same(wn[p],t)){p++;used=true;break}p++}
+    if(used)continue;if(p>=N)break;
+    if(same(wn[p],t)){st[p]=1;p++;continue}
+    {const k=multi(wn,p,T,i);if(k>1){st[p]=1;p++;i+=k-1;continue}const q=multiP(wn,p,t);if(q>1){for(let z=0;z<q;z++)st[p+z]=1;p+=q;continue}}
+    let sc=-1;for(let k=p-1;k>=Math.max(0,p-3);k--)if(st[k]===3&&same(wn[k],t)){sc=k;break}
+    if(sc>=0){st[sc]=1;continue}
+    let j=-1;for(let k=p;k<Math.min(N,p+5);k++)if(same(wn[k],t)){j=k;break}
+    if(j>p&&t.length<=3&&!(i+1<T.length&&j+1<N&&same(wn[j+1],T[i+1])))j=-1;
+    if(j<0&&i+1<T.length)for(let k=p+5;k<Math.min(N-1,p+16);k++)if(same(wn[k],t)&&same(wn[k+1],T[i+1])){j=k;break}
+    if(j>=0){for(let k=p;k<j;k++)st[k]=2;st[j]=forced.has(j)?2:1;p=j+1;continue}
+    let back=-1;for(let k=p-1;k>=Math.max(0,p-3);k--)if(same(wn[k],t)){back=k;break}
+    if(back>=0){if(st[back]===3)st[back]=1;continue}
+    st[p]=3;p++;
+  }
+  return{p,st:Array.from(st)};
+}
+function isErr(r,i){if(r.tOk.includes(i))return false;if(r.tErr.includes(i))return true;return(r.st[i]||0)>=2}
+function readScore(r){const b=r.bracket||0;let e=0;for(let i=0;i<b;i++)if(isErr(r,i))e++;return{total:b,err:e,wc:b-e}}
+
+/* ---------------- retell scoring ---------------- */
+const STOP=new Set("about after again also because been before being came come could does doing down each even every from going have here into just like made make many more most much must only other over really said same some such than that their them then there these they thing things this those through very want went were what when where which while will with would your yeah okay kind sort stuff".split(" "));
+function retellParts(text,content){
+  const out=[];const sents=text.split(/(?<=[.!?])\s+/);const cs=new Set(content);
+  sents.forEach(s=>{
+    const raw=s.split(/\s+/).filter(Boolean);
+    const words=raw.map(w=>({w,n:norm(w)})).filter(o=>o.n&&!FILL.has(o.n));
+    const rel=words.some(o=>o.n.length>=4&&!STOP.has(o.n)&&cs.has(o.n.slice(0,5)));
+    words.forEach(o=>out.push({w:o.w,n:o.n,on:rel}));
+  });
+  for(let i=4;i<=out.length;i++){/* drop exact repeats of 4-word runs */
+    const g=out.slice(i-4,i).map(o=>o.n).join(" ");
+    for(let k=0;k+4<=i-4;k++){if(out.slice(k,k+4).map(o=>o.n).join(" ")===g){for(let q=i-4;q<i;q++)out[q].on=false;break}}
+  }
+  return out;
+}
+function contentStems(words){const s=new Set();words.forEach(w=>{const n=norm(w);if(n.length>=4&&!STOP.has(n))s.add(n.slice(0,5))});return[...s]}
+function retellScore(rt){
+  if(!rt||!rt.given)return null;
+  if(rt.override!=null&&rt.override!=="")return+rt.override;
+  if(rt.mic===false)return null;
+  return rt.parts.filter((o,i)=>rt.off.includes(i)?!o.on:o.on).length;
+}
+function retellOnFlag(rt,i){const o=rt.parts[i];return rt.off.includes(i)?!o.on:o.on}
+function suggestQ(rt,content){const cs=new Set(content),d=new Set();rt.parts.forEach((o,i)=>{if(retellOnFlag(rt,i)&&o.n.length>=4&&!STOP.has(o.n)&&cs.has(o.n.slice(0,5)))d.add(o.n.slice(0,5))});const n=d.size;return n<=2?1:n<=5?2:3}
+
+/* ---------------- maze build ---------------- */
+function buildMaze(s){
+  const m=MAZE[s],R=rng(hash(s+"maze")),items=[],parts=[];
+  m.x.split(/\s+/).forEach(w=>{const mm=w.match(/^([^{]*)\{([^}]+)\}(.*)$/);
+    if(!mm){parts.push({text:w});return}
+    const all=mm[2].split("|"),ans=all[0];
+    for(let k=all.length-1;k>0;k--){const j=Math.floor(R()*(k+1));[all[k],all[j]]=[all[j],all[k]]}
+    items.push({ans,opts:all});parts.push({pre:mm[1],item:items.length-1,post:mm[3]});});
+  return{title:m.t,items,parts};
+}
+function mazeScore(mz){if(!mz)return null;let last=-1;mz.ans.forEach((a,i)=>{if(a!=null)last=i});let c=0,inc=0;for(let i=0;i<=last;i++){if(mz.ans[i]===mz.key[i])c++;else inc++}return{c,inc,adj:Math.max(0,Math.floor(c-inc/2+0.5))}}
+
+/* ---------------- storage ---------------- */
+const KEY="rcu3.results.v1";
+function loadAll(){try{return JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){return[]}}
+function saveAll(a){try{localStorage.setItem(KEY,JSON.stringify(a))}catch(e){}}
+function saveRec(r){const a=loadAll();const i=a.findIndex(x=>x.id===r.id);if(i>=0)a[i]=r;else a.unshift(r);saveAll(a);if(r.done&&window.rcuSync)window.rcuSync(r)}
+
+/* ---------------- capabilities ---------------- */
+let dict=null,tts=null,dictState="idle",sink=null;
+var micChecked=false;function micChecked0(){micChecked=true;micPill()}setTimeout(micChecked0,6000);
+const INCLAUDE=!!(window.claude&&claude.use);
+const use=n=>INCLAUDE?claude.use(n).catch(()=>null):Promise.resolve(null);
+/* Outside Claude: the browser's own speech recognition (Chrome, Edge) with the same shape as Claude's dictation */
+function browserDict(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return null;
+  let rec=null,want=false,state="idle",lastErr=null,stopRes=null,startRes=null,startRej=null;const P=[],F=[],ST=[];
+  const set=(st,reason)=>{state=st;ST.forEach(h=>h(reason?{state:st,reason}:{state:st}))};
+  function mk(){rec=new SR();rec.lang="en-US";rec.continuous=true;rec.interimResults=true;rec.maxAlternatives=1;
+    rec.onstart=()=>{set("listening");if(startRes){startRes();startRes=startRej=null}};
+    rec.onresult=e=>{let interim="";for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal)F.forEach(h=>h({text:" "+r[0].transcript}));else interim+=r[0].transcript}P.forEach(h=>h({text:interim}))};
+    rec.onerror=e=>{lastErr=e.error;if((e.error==="not-allowed"||e.error==="service-not-allowed")&&startRej){startRej({code:"not_granted",message:e.error});startRes=startRej=null}};
+    rec.onend=()=>{const fatal=lastErr==="not-allowed"||lastErr==="service-not-allowed"||lastErr==="audio-capture";
+      if(want&&!fatal){lastErr=null;try{rec.start();return}catch(_){}}
+      P.forEach(h=>h({text:""}));set("idle",fatal?"not_granted":"stopped");if(stopRes){stopRes();stopRes=null}};}
+  return{start(){return new Promise((res,rej)=>{want=true;lastErr=null;startRes=res;startRej=rej;mk();set("starting");try{rec.start()}catch(e){rej({code:"upstream_error",message:String(e)})}})},
+    stop(){want=false;return new Promise(r=>{if(!rec||state==="idle")return r();stopRes=r;set("finishing");try{rec.stop()}catch(_){r()}setTimeout(()=>{if(stopRes){stopRes();stopRes=null}},2500)})},
+    active(){return state!=="idle"},onPartial(h){P.push(h)},onFinal(h){F.push(h)},onState(h){ST.push(h)}};
+}
+function browserTts(){if(!window.speechSynthesis)return null;return{speak(t){return new Promise(r=>{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.rate=.95;u.onend=r;u.onerror=r;speechSynthesis.speak(u)})},active(){return speechSynthesis.speaking},stop(){speechSynthesis.cancel();return Promise.resolve()}}}
+function hookDict(d){dict=d;micPill();if(!d)return;
+  d.onPartial(e=>sink&&sink.partial&&sink.partial(e.text));
+  d.onFinal(e=>sink&&sink.final&&sink.final(e.text));
+  d.onState(e=>{dictState=e.state;sink&&sink.state&&sink.state(e)});}
+if(INCLAUDE){use("dictation").then(hookDict);use("tts").then(t=>{tts=t;$("hearBtn").classList.toggle("hide",!t)})}
+else{hookDict(browserDict());tts=browserTts();$("hearBtn").classList.toggle("hide",!tts);micChecked0()}
+
+function micPill(){const el=$("micPill");if(dict){el.className="mic on";el.lastElementChild.textContent="Microphone listening is ready"}else if(micChecked){el.className="mic off";el.lastElementChild.textContent=INCLAUDE?"Listening isn't available here, so you'll tap errors instead (use Chrome or Edge on a computer to listen)":"This browser can't listen, so you'll tap errors instead. Use Chrome or Edge to listen."}}
+function useMic(){return !!dict&&S.listen==="mic"}
+
+/* ---------------- views ---------------- */
+const VIEWS=["home","intro","read","retell","maze","done","report"];
+function show(v){VIEWS.forEach(x=>$(x).classList.toggle("hide",x!==v));if(v==="home"&&typeof applyLock==="function")applyLock();window.scrollTo(0,0)}
+
+/* ---------------- setup ---------------- */
+const S={season:null,listen:"mic",form:"A"};
+function setForm(f){S.form=f;document.querySelectorAll("#formSeg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.f===f));if(window.__ready)savePrefs()}
+document.querySelectorAll("#formSeg button").forEach(b=>b.addEventListener("click",()=>setForm(b.dataset.f)));
+S.type="bm";
+function setType(t){S.type=t;document.querySelectorAll("#typeSeg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===t));document.querySelectorAll(".bmOnly").forEach(e=>e.classList.toggle("hide",t==="pm"));document.querySelectorAll(".pmOnly").forEach(e=>e.classList.toggle("hide",t!=="pm"));$("startBtn").textContent=t==="pm"?"Start progress check":"Start check-up";if(window.__ready)savePrefs()}
+document.querySelectorAll("#typeSeg button").forEach(b=>b.addEventListener("click",()=>setType(b.dataset.t)));
+$("pmSel").insertAdjacentHTML("beforeend",PM.map((p,i)=>`<option value="${i}">${i+1}. ${esc(p.t)}</option>`).join(""));
+function nkey(n){return String(n).trim().toLowerCase().replace(/\s+/g," ")}
+(function(){const all=[];[ORF,ORF_B].forEach(F=>["boy","moy","eoy"].forEach(s=>F[s].forEach(p=>all.push(p.x))));PM.forEach(p=>all.push(p.x));const lower=new Set(),cap=new Set();
+  all.forEach(x=>{x.split(/\s+/).forEach(w=>{const c=w.replace(/[^A-Za-z’']/g,"");if(/^[a-z]/.test(c))lower.add(norm(c))});x.split(/(?<!\b(?:Mr|Mrs|Ms|Dr)\.)(?<=[.!?]["”]?)\s+/).forEach(sen=>sen.split(/\s+/).slice(1).forEach(w=>{const c=w.replace(/[^A-Za-z’']/g,"");if(/^[A-Z]/.test(c)&&c!=="I")cap.add(norm(c))}))});
+  const STOPN=new Set(["here","star","stars","gate","escape","united","states","elementary","earth","gulf","dipper","hideout","great","big","north","live","books","library","pancake","pancakes"]);const base=new Set([...cap].filter(n=>!STOPN.has(n)&&!lower.has(n)&&!lower.has(n+"s")&&!lower.has(n.replace(/s$/,""))));all.forEach(x=>x.split(/\s+/).forEach(w=>{const n=norm(w);if(base.has(n.replace(/s$/,""))||base.has(n))NAMES.add(n)}));base.forEach(n=>NAMES.add(n))})();
+function passOf(r,i){return r.type==="pm"?PM[r.pmi]:getORF(r.form,r.season)[i]}
+function nextPM(name){const k=nkey(name),used=loadAll().filter(r=>r.type==="pm"&&nkey(r.name)===k).sort((a,b)=>(a.date+a.id).localeCompare(b.date+b.id));const set=new Set(used.map(r=>r.pmi));for(let i=0;i<PM.length;i++)if(!set.has(i))return i;const last=used[used.length-1];return((last?last.pmi:-1)+1)%PM.length}
+function seasonOf(ds){const m=new Date(ds+"T12:00").getMonth();return m>=7&&m<=10?"boy":(m===11||m<=2)?"moy":"eoy"}
+function defSeason(){const m=new Date().getMonth();return m>=7&&m<=10?"boy":(m===11||m<=2)?"moy":"eoy"}
+function setSeason(s){S.season=s;document.querySelectorAll("#seasonSeg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.s===s));drawGoals();if(typeof savePrefs==="function"&&window.__ready)savePrefs()}
+document.querySelectorAll("#seasonSeg button").forEach(b=>b.addEventListener("click",()=>setSeason(b.dataset.s)));
+function drawGoals(){
+  const i=SI[S.season];const cols=["boy","moy","eoy"];
+  let h="<thead><tr><th>Measure</th>"+cols.map(c=>`<th>${SN[c]}</th>`).join("")+"</tr></thead><tbody>";
+  ["comp","orf","acc","ret","rq","maze"].forEach(m=>{const g=G[m];h+=`<tr><td>${g.n}</td>`+cols.map((c,k)=>`<td class="${k===i?"cur":""}">${g.at[k]}${g.pct?"%":""} / ${g.below[k]}${g.pct?"%":""}</td>`).join("")+"</tr>"});
+  $("goalTable").innerHTML=h+"</tbody>";
+}
+let PREF={};try{PREF=JSON.parse(localStorage.getItem("rcu3.prefs")||"{}");const p=PREF;if(p.retell)$("sRetell").value=p.retell;if(p.hes!=null)$("sHes").value=p.hes;if(p.r40)$("sR40").value=p.r40;if(p.listen)$("sListen").value=p.listen;if(p.pmSel!=null&&$("pmSel").querySelector(`option[value="${p.pmSel}"]`))$("pmSel").value=p.pmSel;if(p.pmRet)$("pmRet").value=p.pmRet;if(p.m){$("mOrf").checked=!!p.m.orf;$("mMaze").checked=!!p.m.maze;$("mWrf").checked=!!p.m.wrf}}catch(e){}
+function savePrefs(){PREF={retell:+$("sRetell").value,hes:+$("sHes").value,r40:$("sR40").value,listen:$("sListen").value,season:S.season,form:S.form,type:S.type,pmSel:$("pmSel").value,pmRet:$("pmRet").value,m:{orf:$("mOrf").checked,maze:$("mMaze").checked,wrf:$("mWrf").checked}};try{localStorage.setItem("rcu3.prefs",JSON.stringify(PREF))}catch(e){}summ()}
+function summ(){if(S.type==="pm"){const v=$("pmSel").value;$("setSummary").textContent=`Progress check · ${v==="auto"?"next passage for each student":"passage "+(+v+1)} · ${$("pmRet").value==="give"?"with retell":"no retell"}`;return}const m=[$("mOrf").checked&&"Reading + Retell",$("mMaze").checked&&"Maze",$("mWrf").checked&&"Word Reading"].filter(Boolean).join(", ");$("setSummary").textContent=`${SN[S.season]} · Form ${S.form} · ${m||"nothing picked"}`}
+["sRetell","sHes","sR40","sListen","mOrf","mMaze","mWrf","pmSel","pmRet"].forEach(id=>$(id).addEventListener("change",savePrefs));
+setSeason(defSeason());
+
+let REC=null,TASKS=[],TI=0;
+$("setupForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const name=$("stuName").value.trim();if(!name){$("stuName").focus();return}
+  S.retell=+$("sRetell").value;S.hes=+$("sHes").value;S.r40=$("sR40").value;S.listen=$("sListen").value;
+  savePrefs();
+  const d=new Date();
+  REC={id:"r"+Date.now(),name,season:S.season,form:S.form,date:`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`,retellSec:S.retell,orf:[],maze:null,wrf:null};
+  if(S.type==="pm"){const v=$("pmSel").value,pmi=v==="auto"?nextPM(name):+v;Object.assign(REC,{type:"pm",pmi,form:"PM",pmRet:$("pmRet").value});
+    TASKS=[{k:"orf",i:0}];TI=0;document.querySelectorAll(".who").forEach(el=>el.textContent=name+" · Progress check");teacherOK=false;runTask();return}
+  TASKS=[];
+  if($("mOrf").checked)[0,1,2].forEach(i=>TASKS.push({k:"orf",i}));
+  if($("mMaze").checked)TASKS.push({k:"maze"});
+  if($("mWrf").checked)TASKS.push({k:"wrf"});
+  if(!TASKS.length)return;
+  TI=0;document.querySelectorAll(".who").forEach(el=>el.textContent=name+" · "+SN[S.season]+" · Form "+S.form);teacherOK=false;
+  runTask();
+});
+document.querySelectorAll("[data-quit]").forEach(b=>b.addEventListener("click",()=>requirePin(()=>{stopAll();if(REC&&(REC.orf.length||REC.maze||REC.wrf)){REC.done=true;saveRec(REC);openReport(REC.id)}else{show("home");drawHist()}})));
+function stopAll(){clearInterval(tick);tick=null;sink=null;if(dict&&dict.active())dict.stop().catch(()=>{});if(tts&&tts.active())tts.stop().catch(()=>{})}
+
+function drawDots(){const h=TASKS.map((t,i)=>`<i class="${i<TI?"done":i===TI?"now":""}"></i>`).join("");["dots","dots2","dots3","dots4"].forEach(id=>$(id).innerHTML=h)}
+
+/* ---------------- task runner ---------------- */
+const ART={
+orf:`<rect x="22" y="30" width="96" height="80" rx="8" fill="var(--sky)"/><path d="M70 36v68" stroke="#1f2a44" stroke-width="4"/><g stroke="var(--soft)" stroke-width="4" stroke-linecap="round"><path d="M32 52h28M32 64h28M32 76h22M80 52h28M80 64h28M80 76h22"/></g>`,
+maze:`<rect x="18" y="40" width="104" height="60" rx="14" fill="var(--sky)"/><rect x="26" y="52" width="26" height="36" rx="8" fill="var(--card)"/><rect x="57" y="52" width="26" height="36" rx="8" fill="var(--brand)"/><rect x="88" y="52" width="26" height="36" rx="8" fill="var(--card)"/>`,
+wrf:`<g fill="var(--sky)"><rect x="16" y="28" width="32" height="22" rx="6"/><rect x="54" y="28" width="32" height="22" rx="6"/><rect x="92" y="28" width="32" height="22" rx="6"/><rect x="16" y="60" width="32" height="22" rx="6"/><rect x="54" y="60" width="32" height="22" rx="6"/><rect x="92" y="60" width="32" height="22" rx="6"/><rect x="16" y="92" width="32" height="22" rx="6"/><rect x="54" y="92" width="32" height="22" rx="6"/></g><rect x="92" y="92" width="32" height="22" rx="6" fill="var(--brand)"/>`};
+let introText="";
+function runTask(){
+  if(TI>=TASKS.length){finish();return}
+  const t=TASKS[TI];drawDots();
+  $("introArt").innerHTML=ART[t.k];
+  const mic=useMic();
+  if(t.k==="orf"){
+    $("introTitle").textContent=t.i===0?"Let's read a story":"Story "+(t.i+1)+" of 3";
+    introText=REC.type==="pm"?"Read the story out loud and do your best reading. If you get stuck on a word, you'll get help, so keep going. Read until the timer stops."+(REC.pmRet==="give"?" Then tell all about what you read.":""):t.i===0?"Read the story out loud and do your best reading. If you get stuck on a word, you'll get help, so keep going. Read until the timer stops. Then tell all about what you read.":"Now read this story out loud. Do your best reading.";
+    $("introNote").innerHTML=mic?"":"Teacher: press <b>Start timer</b> when the student says the first word. Tap words the student misses. At the end you'll tap the last word read.";
+  }else if(t.k==="maze"){
+    $("introTitle").textContent="Pick the word that fits";
+    introText="Read the story to yourself. When you come to a box with three words, tap the one word that makes sense. You have three minutes. Do your best!";
+    $("introNote").textContent="";
+  }else{
+    $("introTitle").textContent="Read the words";
+    introText="Read each word out loud, going across the rows. If you get stuck, go on to the next word. Read until the timer stops.";
+    $("introNote").textContent=mic?"":"Teacher: press Start timer when the student says the first word, and tap any word they miss.";
+  }
+  $("introSay").textContent=introText;$("introNote").classList.toggle("hide",!$("introNote").textContent.trim());
+  show("intro");
+}
+$("hearBtn").addEventListener("click",()=>{if(tts)tts.speak(introText).catch(()=>{})});
+$("introGo").addEventListener("click",()=>{if(tts)tts.stop().catch(()=>{});const t=TASKS[TI];if(t.k==="maze")startMaze();else startRead(t)});
+
+/* ---------------- reading engine ---------------- */
+let E=null,tick=null;const CIRC=2*Math.PI*37,BIGC=2*Math.PI*74;
+$("ringFg").style.strokeDasharray=CIRC;$("mRingFg").style.strokeDasharray=CIRC;$("rRingFg").style.strokeDasharray=BIGC;
+function startRead(t){
+  const isW=t.k==="wrf";let words,html;
+  if(isW){words=getWRF(REC.form,S.season).slice();$("pTitle").textContent="Word list";html=`<div class="wgrid">${words.map((w,i)=>`<span class="w" data-i="${i}">${esc(w)}</span>`).join("")}</div>`}
+  else{const P=passOf(REC,t.i);$("pTitle").textContent=P.t;let i=0;words=[];
+    html=`<div class="ptext">${P.x.split(/\n\s*\n/).map(par=>"<p>"+par.trim().split(/\s+/).map(w=>{words.push(w);return`<span class="w" data-i="${i++}">${esc(w)}</span>`}).join(" ")+"</p>").join("")}</div>`}
+  $("pBody").innerHTML=html;
+  E={t,isW,words,wn:words.map(norm),forced:new Set(),tErr:new Set(),finals:"",partial:"",p:0,st:[],started:false,ended:false,t0:0,begin:0,lastProg:0,bracket:null,mic:useMic(),help:null,drop:0,seen:0};
+  $("readBegin").classList.remove("hide");$("readBegin").disabled=false;
+  $("readBegin").textContent=E.mic?"Begin":"Start timer";
+  $("bracketAsk").classList.add("hide");$("tapHint").classList.remove("hide");$("readStop").classList.add("hide");
+  $("tapHint").innerHTML=E.mic?"Teacher: tap any word the student misses to mark it. Tap again to undo.":(dict?"<b>Microphone is off in Settings.</b> Teacher: tap each word the student misses.":(INCLAUDE?"<b>This device can't listen</b> (phones, iPads and Safari can't). Words won't be marked by the computer. Teacher: tap each word the student misses. For listening, use Chrome or Edge on a computer.":"<b>This browser can't listen.</b> Words won't be marked by the computer. Teacher: tap each word the student misses, or open this page in Chrome or Edge."));
+  $("tapHint").style.borderColor=E.mic?"":"var(--pink)";$("tapHint").classList.toggle("hide",E.mic);
+  $("helpWord").classList.add("hide");
+  setRing(60,60);
+  status(E.mic?"Press Begin, then start reading out loud.":"Teacher: press Start timer when the student says the first word.","");
+  show("read");fitPaper();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitPaper);
+}
+function fitPaper(){
+  const pp=$("pPaper");if(!pp||$("read").classList.contains("hide"))return;
+  const avail=window.innerHeight-pp.getBoundingClientRect().top-window.scrollY-10;
+  let lo=15,hi=E&&E.isW?30:28;
+  const fits=f=>{pp.style.fontSize=f+"px";return pp.scrollHeight<=avail};
+  if(fits(hi))return;for(let k=0;k<10;k++){const m=(lo+hi)/2;if(fits(m))lo=m;else hi=m}
+  pp.style.fontSize=Math.max(15,lo)+"px";
+}
+window.addEventListener("resize",()=>{clearTimeout(window.__fz);window.__fz=setTimeout(fitPaper,120)});
+function status(a,b){$("readStatus").innerHTML=`${E&&E.listening?'<span class="listen on"><i></i><i></i><i></i><i></i></span>':""}${esc(a)}${b?`<small>${esc(b)}</small>`:""}`}
+function setRing(left,total){$("ringTxt").textContent=Math.ceil(left);$("ringFg").style.strokeDashoffset=CIRC*(1-left/total)}
+$("pBody").addEventListener("click",e=>{
+  const s=e.target.closest(".w");if(!s||!E)return;const i=+s.dataset.i;
+  if(E.awaitBracket){E.bracket=i+1;E.awaitBracket=false;$("bracketAsk").classList.add("hide");endRead2();return}
+  if(E.ended)return;
+  if(E.tErr.has(i))E.tErr.delete(i);else E.tErr.add(i);s.classList.toggle("terr",E.tErr.has(i));
+});
+$("readBegin").addEventListener("click",()=>{
+  if(!E)return;
+  if(E.mic){
+    const pr=dict.start();/* must be first, from the click */
+    if(tts)tts.stop().catch(()=>{});
+    pr.catch(err=>{if(E&&!E.ended){E.mic=false;E.listening=false;$("readBegin").classList.remove("hide");$("readBegin").textContent="Start timer";status("Listening didn't start ("+(err&&err.code||"error")+"). Teacher: press Start timer when the student begins, and tap missed words.","")}});
+    sink={partial:txt=>{if(!E)return;E.partial=txt;upd()},final:txt=>{if(!E)return;E.finals+=" "+txt;E.partial="";upd()},state:ev=>{if(!E)return;E.listening=ev.state==="listening";if(ev.state==="listening"&&!E.begin){E.begin=Date.now();status("I'm listening. Start reading!","The timer starts when you read the first words of the story.")}}};
+    $("readBegin").classList.add("hide");$("readStop").classList.remove("hide");
+    status("Getting the microphone ready…","");
+    tick=setInterval(loop,150);
+  }else{
+    $("readBegin").classList.add("hide");$("readStop").classList.remove("hide");
+    E.started=true;E.t0=Date.now();status("Reading…","Tap words the student misses.");tick=setInterval(loop,150);
+  }
+});
+$("readStop").addEventListener("click",()=>{if(E&&!E.ended)endRead()});
+/* the timer starts only when the student reads the start of the passage, not on directions or chatter */
+function findStart(T,wn){for(let i=0;i+1<T.length;i++){if(same(T[i],wn[0])&&same(T[i+1],wn[1]))return i;if(same(T[i],wn[1])&&same(T[i+1],wn[2]))return i}return -1}
+function upd(){
+  if(!E||E.ended&&E.frozen)return;
+  const T=toks(E.finals+" "+E.partial);
+  if(!E.started){
+    const i=findStart(T,E.wn);
+    if(i<0){if(T.length>E.seen){E.seen=T.length;E.begin=Date.now()}return}
+    E.drop=i;E.started=true;E.t0=Date.now();E.lastProg=Date.now();status("Reading…","Keep going until the timer stops.");
+  }
+  const prev=E.p;const r=align(E.wn,T.slice(E.drop).join(" "),E.forced);E.p=r.p;E.st=r.st;
+  if(E.p>prev){E.lastProg=Date.now();clearHelp()}
+  if(E.p>=E.words.length&&!E.ended)endRead();
+}
+function showHelp(i){clearHelp();const el=$("pBody").querySelector(`[data-i="${i}"]`);if(el){el.classList.add("help");el.scrollIntoView({block:"nearest",behavior:"smooth"})}$("helpWord").innerHTML=`<small>The word is</small>${esc(E.words[i].replace(/[^A-Za-z0-9’']/g,""))}`;$("helpWord").classList.remove("hide");E.help=setTimeout(clearHelp,2500)}
+function clearHelp(){if(E&&E.help){clearTimeout(E.help);E.help=null}$("helpWord").classList.add("hide");document.querySelectorAll(".w.help").forEach(x=>x.classList.remove("help"))}
+function loop(){
+  if(!E||E.ended)return;const now=Date.now();
+  if(E.mic&&!E.started){
+    if(E.begin&&E.listening&&!E.nudged&&now-E.begin>4000){E.nudged=true;status("I'm listening. Start reading when you're ready!","The timer starts when you read the first words of the story.")}
+    return;
+  }
+  if(!E.started)return;
+  const left=Math.max(0,60-(now-E.t0)/1000);setRing(left,60);
+  if(E.mic&&S.hes&&E.listening&&E.p<E.words.length&&now-E.lastProg>S.hes*1000){E.forced.add(E.p);showHelp(E.p);E.lastProg=now;upd()}
+  if(left<=0)endRead();
+}
+function endRead(){
+  if(!E||E.ended)return;E.ended=true;clearInterval(tick);tick=null;setRing(0,60);clearHelp();
+  $("readStop").classList.add("hide");
+  if(E.mic){status("Stop! Nice reading.","");
+    setTimeout(()=>{if(!E)return;upd();E.frozen=true;E.bracket=E.p;const stopP=dict&&dict.active()?dict.stop():Promise.resolve();sink=null;stopP.catch(()=>{}).finally(()=>endRead2())},1000);
+  }else{status("Stop! Nice reading.","Teacher: tap the last word read.");E.awaitBracket=true;$("bracketAsk").classList.remove("hide");$("tapHint").classList.add("hide");$("bracketAsk").scrollIntoView({block:"nearest"})}
+}
+function endRead2(){
+  const r={st:E.st.length?E.st:new Array(E.words.length).fill(0),tErr:[...E.tErr],tOk:[],bracket:E.bracket||0,heard:E.finals.trim()};
+  if(!E.mic)r.st=new Array(E.words.length).fill(0);
+  const sc=readScore(r);
+  if(E.isW){REC.wrf=r;saveRec(REC);TI++;E=null;runTask();return}
+  const t=E.t;r.pi=t.i;REC.orf[t.i]=r;
+  const P=passOf(REC,t.i);
+  const giveRetell=REC.type==="pm"&&REC.pmRet!=="give"?false:(sc.wc>=40||(sc.wc>=10&&S.r40==="give"));
+  if(!giveRetell)r.retell={given:false};
+  saveRec(REC);
+  const readWords=E.words.slice(0,Math.max(r.bracket,1));E=null;
+  if(t.i===0&&sc.wc<10){TASKS=TASKS.filter(x=>x.k!=="orf"||x.i===0);}
+  if(giveRetell)startRetell(r,P,readWords);else{TI++;runTask()}
+}
+
+/* ---------------- retell ---------------- */
+let RT=null;
+function startRetell(r,P,readWords){
+  RT={r,content:contentStems([...readWords,...P.t.split(/\s+/)]),text:"",partial:"",left:S.retell,running:false,mic:useMic()};
+  $("rRingTxt").textContent=S.retell;$("rRingFg").style.strokeDashoffset=0;$("heard").textContent=RT.mic?"":"Teacher: press Start, listen to the retell, and count related words. You can type the count on the results page.";
+  $("retellGo").classList.remove("hide");$("retellGo").disabled=false;$("retellDone").classList.add("hide");$("retellGo").textContent="Start talking";
+  show("retell");
+}
+$("retellGo").addEventListener("click",()=>{
+  if(!RT||RT.running)return;
+  if(RT.mic){
+    dict.start().catch(err=>{if(RT){RT.mic=false;$("heard").textContent="Listening didn't start. Teacher: count the related words and type the count on the results page."}});
+    sink={partial:t=>{if(RT){RT.partial=t;heard()}},final:t=>{if(RT){RT.text+=" "+t;RT.partial="";heard()}},state:()=>{}};
+  }
+  RT.running=true;RT.t0=Date.now();$("retellGo").classList.add("hide");$("retellDone").classList.remove("hide");
+  tick=setInterval(()=>{const left=Math.max(0,S.retell-(Date.now()-RT.t0)/1000);$("rRingTxt").textContent=Math.ceil(left);$("rRingFg").style.strokeDashoffset=BIGC*(1-left/S.retell);if(left<=0)endRetell()},150);
+});
+function heard(){const n=toks(RT.text+" "+RT.partial).length;$("heard").textContent=n?"🎤 I'm listening…":""}
+$("retellDone").addEventListener("click",()=>endRetell());
+function endRetell(){
+  if(!RT||!RT.running)return;RT.running=false;clearInterval(tick);tick=null;$("retellDone").disabled=true;
+  const fin=()=>{sink=null;const text=RT.text.trim();const parts=retellParts(text,RT.content);
+    RT.r.retell={given:true,text,parts,off:[],override:RT.mic?null:"",quality:null,content:RT.content,mic:RT.mic};
+    saveRec(REC);RT=null;$("retellDone").disabled=false;TI++;runTask()};
+  if(RT.mic&&dict&&dict.active())dict.stop().catch(()=>{}).finally(fin);else fin();
+}
+
+/* ---------------- maze ---------------- */
+let MZ=null;
+function startMaze(){
+  const m=buildMaze(S.season);MZ={m,ans:new Array(m.items.length).fill(null),left:180};
+  $("mTitle").textContent=m.title;
+  $("mBody").innerHTML=m.parts.map(p=>p.text!=null?esc(p.text):`${esc(p.pre)}<span class="mz" data-it="${p.item}">${m.items[p.item].opts.map(o=>`<button type="button" aria-pressed="false" data-o="${esc(o)}">${esc(o)}</button>`).join("")}</span>${esc(p.post)}`).join(" ");
+  show("maze");MZ.t0=Date.now();
+  tick=setInterval(()=>{const left=Math.max(0,180-(Date.now()-MZ.t0)/1000);const s=Math.ceil(left);$("mRingTxt").textContent=Math.floor(s/60)+":"+String(s%60).padStart(2,"0");$("mRingFg").style.strokeDashoffset=CIRC*(1-left/180);if(left<=0)endMaze()},250);
+}
+$("mBody").addEventListener("click",e=>{const b=e.target.closest(".mz button");if(!b||!MZ)return;const box=b.parentElement,it=+box.dataset.it;MZ.ans[it]=b.dataset.o;box.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b))});
+$("mazeDone").addEventListener("click",()=>endMaze());
+function endMaze(){if(!MZ)return;clearInterval(tick);tick=null;REC.maze={ans:MZ.ans,key:MZ.m.items.map(i=>i.ans),opts:MZ.m.items.map(i=>i.opts)};MZ=null;saveRec(REC);TI++;runTask()}
+
+function finish(){REC.done=true;saveRec(REC);show("done")}
+$("toReport").addEventListener("click",()=>requirePin(()=>openReport(REC.id)));
+
+/* ---------------- scoring summary ---------------- */
+function summary(r){
+  const s=r.season,o={};
+  const ps=r.orf.filter(Boolean).map(readScore);
+  if(ps.length){o.wc=median(ps.map(p=>p.wc));o.err=median(ps.map(p=>p.err));o.acc=o.wc+o.err>0?Math.round(100*o.wc/(o.wc+o.err)):null;
+    const rts=r.orf.filter(Boolean).map(p=>p.retell).filter(x=>x&&x.given);
+    o.ret=rts.length?median(rts.map(retellScore)):null;
+    const exs=r.orf.filter(Boolean).map(p=>p.expr).filter(x=>x!=null);o.expr=exs.length?median(exs):null;
+    const qs=rts.map(x=>x.quality).filter(x=>x!=null&&x!=="").map(Number);o.rq=qs.length?median(qs):null;}
+  const mz=mazeScore(r.maze);if(mz)o.maze=mz.adj,o.mz=mz;
+  if(r.wrf)o.wrf=readScore(r.wrf);
+  if(o.wc!=null&&o.maze!=null){
+    let ret=o.ret;if(ret==null&&o.wc<40)ret=0;
+    if(ret!=null&&o.acc!=null){const av=o.acc<=85?0:Math.min(120,(o.acc-85)*8);o.comp=o.wc+ret*2+o.maze*4+av;o.av=av}
+  }
+  return o;
+}
+
+/* ---------------- report ---------------- */
+let RR=null,modes={};
+function openReport(id){RR=loadAll().find(x=>x.id===id)||REC;if(!RR){show("home");return}modes={};drawReport();show("report")}
+function chip(m,v,s){const l=level(m,v,s);if(!l)return`<span class="chip na">${m==="rq"?"Choose a rating below":"Not given"}</span>`;if(m==="rq"&&l!=="well")return`<span class="chip ${l==="above"?"at":l}">${l==="below"?"Below Benchmark":"At or Above Benchmark"}</span>`;return`<span class="chip ${l}">${LV[l]}</span>`}
+function drawReport(){
+  const r=RR,s=r.season,i=SI[s],o=summary(r);
+  $("rName").textContent=r.name;$("rMeta").textContent=r.type==="pm"?`Progress check ${r.pmi+1}: ${PM[r.pmi].t} · ${r.date} · compared with ${SN[s].toLowerCase()} goals`:`${SN[s]} (${SL[s].toLowerCase()}) · Form ${r.form||"A"} · ${r.date} · 3rd grade`;
+  $("rWarn").innerHTML=`Check the marks below before you use these scores: speech listening can miss or mishear words. Tap a word to switch it between right and wrong.${r.orf.some(p=>p&&p.retell&&p.retell.given)?` Retell was timed at ${r.retellSec||30} seconds; the Acadience retell allows up to one minute, so retell scores here may run lower than the goal expects.`:""}`;
+  const card=(m,v,label,extra)=>`<div class="sc"><span class="lbl">${label||G[m].n}</span><span class="val">${v==null?"—":v+(G[m].pct?"%":"")}</span>${chip(m,v,s)}<span class="goal">Goal ${G[m].at[i]}${G[m].pct?"%":""} · cut point ${G[m].below[i]}${G[m].pct?"%":""}${extra||""}</span></div>`;
+  let h=`<div class="sc hero"><div><span class="lbl">Reading Composite</span><div class="val">${o.comp==null?"—":o.comp}</div></div><div>${o.comp==null?`<span class="chip na">Not ready</span><p class="small muted" style="margin:6px 0 0">${o.maze==null?"The composite needs Oral Reading Fluency and Maze.":o.wc==null?"The composite needs Oral Reading Fluency.":"Add a retell count or quality to finish the composite."}</p>`:chip("comp",o.comp,s)+`<p class="small muted" style="margin:6px 0 0">Words correct ${o.wc} + retell ${o.ret??0} × 2 + Maze ${o.maze} × 4 + accuracy value ${o.av}. Goal ${G.comp.at[i]}, cut point ${G.comp.below[i]}.</p>`}</div></div>`;
+  h+=card("orf",o.wc)+card("acc",o.acc)+card("ret",o.ret)+card("rq",o.rq)+card("maze",o.maze,null,o.mz?` · ${o.mz.c} right, ${o.mz.inc} wrong`:"");
+  h+=`<div class="sc"><span class="lbl">Expression</span><span class="val">${o.expr??"—"}</span><span class="chip na">${o.expr==null?"Rate below":"Teacher, 1–4"}</span><span class="goal">Not part of the composite</span></div>`;
+  if(o.wrf)h+=`<div class="sc"><span class="lbl">Word Reading Fluency</span><span class="val">${o.wrf.wc}</span><span class="chip na">No Acadience goal</span><span class="goal">${o.wrf.err} errors · use it to watch growth</span></div>`;
+  if(r.type==="pm")h=card("orf",o.wc)+card("acc",o.acc)+(o.ret!=null?card("ret",o.ret):"")+`<div class="sc"><span class="lbl">Progress check</span><span class="val">${r.pmi+1}</span><span class="chip na">${esc(PM[r.pmi].t)}</span><span class="goal">Graph is under Progress checks in Teacher tools</span></div>`;
+  $("rScores").innerHTML=h;
+  /* detail */
+  let d="";
+  r.orf.forEach((p,k)=>{if(!p)return;const P=passOf(r,k),sc=readScore(p);if(p.manual){d+=`<div class="psec"><div class="card"><h3>${esc(P.t)}</h3><p>Entered by hand: words correct <b>${sc.wc}</b> · errors <b>${sc.err}</b></p></div></div>`;return}d+=passageBlock("p"+k,r.type==="pm"?`Progress check ${r.pmi+1}: ${P.t}`:`Passage ${k+1}: ${P.t}`,P.x,p,sc,false);
+    if(p.retell)d+=retellBlock(k,p.retell)});
+  if(r.wrf){const sc=readScore(r.wrf);d+=passageBlock("w","Word Reading Fluency",getWRF(r.form,s).join(" "),r.wrf,sc,true)}
+  if(r.maze)d+=mazeBlock(r.maze);
+  $("rDetail").innerHTML=d;
+}
+function passageBlock(key,title,text,p,sc,isW){
+  const mode=modes[key]||"mark";let i=0;
+  const span=w=>{const k=i++;const cls=k<p.bracket?(isErr(p,k)?"err":"ok"):"after";return`<span class="w ${cls}${k===p.bracket-1?" brk":""}" data-k="${key}" data-i="${k}">${esc(w)}</span>`};
+  const body=isW?`<div class="wgrid" style="font-size:19px">${text.split(" ").map(span).join("")}</div>`:`<div class="ptext rv">${text.split(/\n\s*\n/).map(par=>"<p>"+par.trim().split(/\s+/).map(span).join(" ")+"</p>").join("")}</div>`;
+  return`<div class="psec"><div class="paper"><h3>${esc(title)}</h3>
+  <div class="pstats"><span>Words correct <b>${sc.wc}</b></span><span>Errors <b>${sc.err}</b></span><span>Words read <b>${sc.total}</b></span><span>Accuracy <b>${sc.wc+sc.err?Math.round(100*sc.wc/(sc.wc+sc.err))+"%":"—"}</b></span></div>
+  ${isW?"":`<div class="rrow" style="margin:0 0 6px"><label>Expression (teacher rates) <select data-ex="${key}"><option value="">Choose…</option>${[[1,"word by word"],[2,"choppy, some phrases"],[3,"mostly smooth phrases"],[4,"smooth with expression"]].map(([v,t])=>`<option value="${v}"${+p.expr===v?" selected":""}>${v} · ${t}</option>`).join("")}</select></label></div>`}
+  <div class="modes" role="group"><button type="button" class="${mode==="mark"?"":"alt"}" data-mode="mark" data-k="${key}">Tap to mark right or wrong</button><button type="button" class="${mode==="br"?"":"alt"}" data-mode="br" data-k="${key}">Tap to move the end bracket</button></div>
+  <div class="legend"><span class="l1">Read correctly</span><span class="l2">Error</span><span>] last word in one minute</span></div>
+  ${body}</div></div>`;
+}
+function retellBlock(k,rt){
+  if(!rt.given)return`<div class="psec"><div class="card"><h3>Retell ${k+1}</h3><p class="muted">Not given (fewer than ${RR.orf[k]&&readScore(RR.orf[k]).wc<10?"10":"40"} words correct).</p></div></div>`;
+  const sc=retellScore(rt),sq=suggestQ(rt,rt.content||[]);
+  const toks=rt.parts.length?rt.parts.map((o,i)=>`<span class="rt ${retellOnFlag(rt,i)?"on":"off"}" data-r="${k}" data-i="${i}">${esc(o.w)}</span>`).join(" "):`<span class="muted">${rt.mic===false?"Scored by the teacher. Type the count below.":"No words were heard."}</span>`;
+  return`<div class="psec"><div class="card"><h3>Retell ${k+1}: <span style="color:var(--brand)">${sc??"—"} words</span></h3>
+  <p class="small muted">Green words count. Words in sentences that don't connect to the passage, and repeated phrases, are left out. Tap a word to switch it.</p>
+  <div class="rtokens">${toks}</div>
+  <div class="rrow"><label>Quality of response <select data-q="${k}"><option value="">Choose…</option>${[1,2,3,4].map(v=>`<option value="${v}"${+rt.quality===v?" selected":""}>${v}${v===1?" · 2 or fewer details":v===2?" · 3 or more details":v===3?" · 3+ details in order":" · in order with the main idea"}</option>`).join("")}</select></label>
+  <span class="small muted">Suggested: ${sq}</span>
+  <label>Count by hand <input type="number" min="0" inputmode="numeric" data-ov="${k}" value="${rt.override??""}" placeholder="auto"></label></div></div></div>`;
+}
+function mazeBlock(mz){
+  const b=buildMaze(RR.season);const sc=mazeScore(mz);if(mz.opts.length!==b.items.length)return`<div class="psec"><div class="card"><h3>Maze</h3><p>Correct ${sc.c} · Incorrect or skipped ${sc.inc} · Adjusted score ${sc.adj}</p></div></div>`;
+  const body=b.parts.map(p=>p.text!=null?esc(p.text):`${esc(p.pre)}<span class="mz rv">${mz.opts[p.item].map(o=>`<button type="button" tabindex="-1" aria-pressed="${mz.ans[p.item]===o}" class="${o===mz.key[p.item]?"ok":mz.ans[p.item]===o?"no":""}">${esc(o)}</button>`).join("")}</span>${esc(p.post)}`).join(" ");
+  return`<div class="psec"><div class="paper"><h3>Maze: ${esc(b.title)}</h3><div class="pstats"><span>Correct <b>${sc.c}</b></span><span>Incorrect or skipped <b>${sc.inc}</b></span><span>Adjusted score <b>${sc.adj}</b></span></div><p class="small muted">Green outline is the right answer; red outline is a wrong choice. Items after the last one answered are not counted.</p><div class="mazeText" style="font-size:18px">${body}</div></div></div>`;
+}
+function getP(key){return key==="w"?RR.wrf:RR.orf[+key.slice(1)]}
+$("rDetail").addEventListener("click",e=>{
+  const m=e.target.closest("[data-mode]");if(m){modes[m.dataset.k]=m.dataset.mode;drawReport();return}
+  const w=e.target.closest(".w[data-k]");
+  if(w){const p=getP(w.dataset.k),i=+w.dataset.i;
+    if((modes[w.dataset.k]||"mark")==="br"){p.bracket=i+1}
+    else{const was=isErr(p,i);p.tErr=p.tErr.filter(x=>x!==i);p.tOk=p.tOk.filter(x=>x!==i);const auto=(p.st[i]||0)>=2;if(was&&auto)p.tOk.push(i);else if(!was&&!auto)p.tErr.push(i);if(i>=p.bracket)p.bracket=i+1}
+    saveRec(RR);const y=window.scrollY;drawReport();window.scrollTo(0,y);return}
+  const t=e.target.closest(".rt");
+  if(t){const rt=RR.orf[+t.dataset.r].retell,i=+t.dataset.i;rt.off=rt.off.includes(i)?rt.off.filter(x=>x!==i):[...rt.off,i];saveRec(RR);const y=window.scrollY;drawReport();window.scrollTo(0,y)}
+});
+$("rDetail").addEventListener("change",e=>{
+  const q=e.target.closest("[data-q]");if(q){RR.orf[+q.dataset.q].retell.quality=q.value===""?null:+q.value}
+  const ex=e.target.closest("[data-ex]");if(ex){getP(ex.dataset.ex).expr=ex.value===""?null:+ex.value}
+  const ov=e.target.closest("[data-ov]");if(ov){RR.orf[+ov.dataset.ov].retell.override=ov.value===""?null:Math.max(0,+ov.value)}
+  saveRec(RR);const y=window.scrollY;drawReport();window.scrollTo(0,y);
+});
+$("rHome").addEventListener("click",()=>{show("home");drawHist();$("stuName").value=""});
+let delArm=false;
+$("rDel").addEventListener("click",()=>{if(!delArm){delArm=true;$("rDel").textContent="Tap again to delete";setTimeout(()=>{delArm=false;$("rDel").textContent="Delete"},3000);return}saveAll(loadAll().filter(x=>x.id!==RR.id));delArm=false;$("rDel").textContent="Delete";show("home");drawHist()});
+const HEAD=["Name","Check","Season","Form","Date","Composite","Composite status","ORF words correct","ORF status","Errors","Accuracy %","Accuracy status","Retell","Retell status","Retell quality","Expression","Maze adjusted","Maze status","WRF words correct"];
+function rowOf(r){const o=summary(r),s=r.season,L=(m,v)=>{const l=level(m,v,s);return l?LV[l]:""};return[r.name,r.type==="pm"?"Progress check "+(r.pmi+1):"Benchmark",SN[s],r.form||"A",r.date,o.comp??"",L("comp",o.comp),o.wc??"",L("orf",o.wc),o.err??"",o.acc??"",L("acc",o.acc),o.ret??"",L("ret",o.ret),o.rq??"",o.expr??"",o.maze??"",L("maze",o.maze),o.wrf?o.wrf.wc:""]}
+const tsv=rows=>rows.map(r=>r.map(c=>String(c).replace(/\t|\n/g," ")).join("\t")).join("\n");
+function copyText(txt,msgEl){navigator.clipboard.writeText(txt).then(()=>{msgEl.textContent="Copied. Paste into a spreadsheet."}).catch(()=>{msgEl.innerHTML="Copy was blocked. Select this text and copy it:<br><textarea style='width:100%;height:120px'>"+esc(txt)+"</textarea>"})}
+$("rCopy").addEventListener("click",()=>copyText(tsv([HEAD,rowOf(RR)]),$("rCopyMsg")));
+$("copyAll").addEventListener("click",()=>{const a=loadAll();if(!a.length){$("copyMsg").textContent="Nothing saved yet.";return}copyText(tsv([HEAD,...a.map(rowOf)]),$("copyMsg"))});
+
+const csv=rows=>rows.map(r=>r.map(c=>{c=String(c);return/[",\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}).join(",")).join("\n");
+function dl(name,txt){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:"text/csv"}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+if(!INCLAUDE){$("dlAll").classList.remove("hide");$("rDl").classList.remove("hide")}
+$("dlAll").addEventListener("click",()=>{const a=loadAll();if(!a.length){$("copyMsg").textContent="Nothing saved yet.";return}dl("reading-check-up-results.csv",csv([HEAD,...a.map(rowOf)]))});
+$("rDl").addEventListener("click",()=>dl((RR.name+"-"+SN[RR.season]+"-"+RR.date).replace(/[^A-Za-z0-9 ._-]/g,"")+".csv",csv([HEAD,rowOf(RR)])));
+function drawHist(){
+  const a=loadAll();
+  if(typeof drawPM==="function")setTimeout(drawPM,0);
+  $("histList").innerHTML=a.length?a.map(r=>{const o=summary(r);const l=o.comp!=null?level("comp",o.comp,r.season):o.wc!=null?level("orf",o.wc,r.season):null;
+    return`<button type="button" class="card hitem alt" data-id="${esc(r.id)}" style="text-align:left"><span><b>${esc(r.name)}</b><br><span class="small muted">${r.type==="pm"?`Progress check ${r.pmi+1} · ${esc(r.date)} · Words correct ${o.wc??"—"}`:`${SN[r.season]} · Form ${esc(r.form||"A")} · ${esc(r.date)} · ORF ${o.wc??"—"} · Composite ${o.comp??"—"}`}</span></span>${l?`<span class="chip ${l}">${LV[l]}</span>`:""}</button>`}).join(""):`<p class="muted">No results yet. Start a check-up above.</p>`;
+}
+/* ---------- progress monitoring view ---------- */
+let PMS={stu:null};let PMG={};try{PMG=JSON.parse(localStorage.getItem("rcu3.pmgoals")||"{}")}catch(e){}
+function schoolEnd(){const d=new Date(),y=d.getMonth()>=6?d.getFullYear()+1:d.getFullYear();return y+"-05-31"}
+function today(){const d=new Date();return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`}
+function pmNames(){const m=new Map();loadAll().forEach(r=>{const k=nkey(r.name);if(!m.has(k))m.set(k,r.name)});return[...m.entries()].sort((a,b)=>a[1].localeCompare(b[1]))}
+function pmPts(k){return loadAll().filter(r=>nkey(r.name)===k).map(r=>{const o=summary(r);return o.wc==null?null:{r,o,t:Date.parse(r.date+"T12:00"),pm:r.type==="pm"}}).filter(Boolean).sort((a,b)=>a.t-b.t||a.r.id.localeCompare(b.r.id))}
+function setGoalInputs(){const g=PMG[PMS.stu]||{};$("pmGoal").value=g.goal||G.orf.at[2];$("pmGoalDate").value=g.date||schoolEnd()}
+function drawPM(){
+  const names=pmNames(),sel=$("pmStu");
+  $("paPass").innerHTML=PM.map((p,i)=>`<option value="${i}">${i+1}. ${esc(p.t)}</option>`).join("");if(!$("paDate").value)$("paDate").value=today();
+  if(!names.length){sel.innerHTML='<option value="">No students yet</option>';$("pmChart").innerHTML='<p class="muted" style="margin:8px">Scores show here after a student finishes a check-up or progress check.</p>';$("pmTable").innerHTML="";$("pmAdvice").classList.add("hide");return}
+  if(!PMS.stu||!names.some(n=>n[0]===PMS.stu)){PMS.stu=names[0][0];setGoalInputs()}
+  sel.innerHTML=names.map(([k,n])=>`<option value="${esc(k)}"${k===PMS.stu?" selected":""}>${esc(n)}</option>`).join("");
+  const disp=names.find(n=>n[0]===PMS.stu)[1];if(!$("paName").value)$("paName").value=disp;
+  const P=pmPts(PMS.stu),goal=Math.max(1,+$("pmGoal").value||G.orf.at[2]),gT=Date.parse(($("pmGoalDate").value||schoolEnd())+"T12:00");
+  if(!P.length){$("pmChart").innerHTML='<p class="muted" style="margin:8px">No reading scores for this student yet.</p>';$("pmTable").innerHTML="";$("pmAdvice").classList.add("hide");return}
+  const cw=$("pmChart").clientWidth-22,narrow=cw>0&&cw<620,DAY=864e5,W=narrow?Math.max(280,cw):760,H=narrow?300:330,L=46,R=18,T=14,B=42,t0=P[0].t,w0=P[0].o.wc;
+  const xmin=t0-4*DAY,xmax=Math.max(gT,P[P.length-1].t)+6*DAY,ymax=Math.max(120,Math.ceil(Math.max(goal,...P.map(p=>p.o.wc))*1.12/20)*20);
+  const X=t=>L+(W-L-R)*(t-xmin)/(xmax-xmin),Y=v=>T+(H-T-B)*(1-v/ymax);
+  let g="";
+  for(let v=0;v<=ymax;v+=20)g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--hair)"/><text x="${L-8}" y="${Y(v)+4}" font-size="12" text-anchor="end">${v}</text>`;
+  const MO=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];let d=new Date(xmin);d=new Date(d.getFullYear(),d.getMonth()+1,1,12);const span=(xmax-xmin)/DAY,step=span>400||narrow?2:1;
+  for(;d.getTime()<=xmax;d=new Date(d.getFullYear(),d.getMonth()+step,1,12)){const x=X(d.getTime());g+=`<line x1="${x}" x2="${x}" y1="${T}" y2="${H-B}" stroke="var(--hair)" stroke-dasharray="2 4"/><text x="${x}" y="${H-B+18}" font-size="12" text-anchor="middle">${MO[d.getMonth()]}</text>`}
+  g+=`<line x1="${L}" x2="${L}" y1="${T}" y2="${H-B}" stroke="var(--line)" stroke-width="1.5"/><line x1="${L}" x2="${W-R}" y1="${H-B}" y2="${H-B}" stroke="var(--line)" stroke-width="1.5"/>`;
+  g+=`<text x="14" y="${(H-B)/2}" font-size="12" transform="rotate(-90 14 ${(H-B)/2})" text-anchor="middle">Words correct</text>`;
+  g+=`<line x1="${L}" x2="${W-R}" y1="${Y(goal)}" y2="${Y(goal)}" stroke="#2f9e66" stroke-width="2" stroke-dasharray="7 5"/><text x="${(L+W-R)/2}" y="${Y(goal)-8}" font-size="12" text-anchor="middle" font-weight="700" stroke="var(--card)" stroke-width="5" paint-order="stroke">Goal ${goal} words correct</text>`;
+  const aim=t=>w0+(goal-w0)*(t-t0)/Math.max(DAY,gT-t0);
+  if(gT>t0)g+=`<line x1="${X(t0)}" y1="${Y(w0)}" x2="${X(gT)}" y2="${Y(goal)}" stroke="#8b6fd6" stroke-width="2.5"/><circle cx="${X(gT)}" cy="${Y(goal)}" r="5" fill="#8b6fd6"/>`;
+  const pm=P.filter(p=>p.pm);let trend=null;
+  if(pm.length>=3){const n=pm.length,mx=pm.reduce((a,p)=>a+p.t,0)/n,my=pm.reduce((a,p)=>a+p.o.wc,0)/n;let sxy=0,sxx=0;pm.forEach(p=>{sxy+=(p.t-mx)*(p.o.wc-my);sxx+=(p.t-mx)**2});if(sxx>0){const b=sxy/sxx;trend={b,a:my-b*mx};const ta=pm[0].t,tb=pm[n-1].t;g+=`<line x1="${X(ta)}" y1="${Y(trend.a+trend.b*ta)}" x2="${X(tb)}" y2="${Y(trend.a+trend.b*tb)}" stroke="#f07b2b" stroke-width="2.5" stroke-dasharray="3 4"/>`}}
+  if(pm.length>1)g+=`<polyline fill="none" stroke="var(--ink)" stroke-width="2" points="${pm.map(p=>X(p.t)+","+Y(p.o.wc)).join(" ")}"/>`;
+  P.forEach(p=>{const x=X(p.t),y=Y(p.o.wc);g+=p.pm?`<circle cx="${x}" cy="${y}" r="6" fill="var(--ink)" stroke="var(--card)" stroke-width="2"><title>${esc(p.r.date)}: ${p.o.wc} words correct</title></circle>`:`<rect x="${x-7}" y="${y-7}" width="14" height="14" transform="rotate(45 ${x} ${y})" fill="#e4428f" stroke="var(--card)" stroke-width="2"><title>${esc(p.r.date)} benchmark: ${p.o.wc} words correct</title></rect>`});
+  $("pmChart").innerHTML=`<div class="pmLeg"><span><svg width="14" height="14"><circle cx="7" cy="7" r="6" fill="currentColor"/></svg>Progress check</span><span><svg width="14" height="14"><rect x="3" y="3" width="8" height="8" transform="rotate(45 7 7)" fill="#e4428f"/></svg>Benchmark (median)</span><span><i style="border-color:#8b6fd6"></i>Aimline</span><span><i style="border-top-style:dashed;border-color:#2f9e66"></i>Goal</span>${trend?'<span><i style="border-top-style:dotted;border-color:#f07b2b"></i>Trend</span>':""}</div><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Words correct over time for ${esc(disp)}">${g}</svg>`;
+  /* advice */
+  const after=P.slice(1);let adv="";
+  if(after.length>=3){const below=after.slice(-3).every(p=>p.o.wc<aim(p.t)),above=after.length>=4&&after.slice(-4).every(p=>p.o.wc>aim(p.t));
+    adv=below?"⚠️ The last 3 scores are below the aimline. A common rule of thumb is to change or add to this student's reading support when that happens.":above?"⭐ The last 4 scores are above the aimline. You might raise this student's goal.":"✅ Scores are close to the aimline. Keep going with the current plan."}
+  else adv="Give at least 3 more checks after the first score to see whether the student is on track with the aimline.";
+  if(trend)adv+=` Growth so far: about ${(trend.b*7*DAY).toFixed(1)} words correct per week.`;
+  if(gT>t0){const wk=Math.max(1,(gT-t0)/(7*DAY));adv+=` Needed to reach the goal: about ${((goal-w0)/wk).toFixed(1)} per week.`}
+  $("pmAdvice").textContent=adv;$("pmAdvice").classList.remove("hide");
+  $("pmTable").innerHTML="<thead><tr><th>Date</th><th>Check</th><th>Words correct</th><th>Errors</th><th>Accuracy</th><th>Compared with season goal</th><th></th></tr></thead><tbody>"+P.slice().reverse().map(p=>{const l=level("orf",p.o.wc,p.r.season);return`<tr><td>${esc(p.r.date)}</td><td>${p.pm?`Progress check ${p.r.pmi+1}: ${esc(PM[p.r.pmi].t)}`:`Benchmark · ${SN[p.r.season]}`}</td><td><b>${p.o.wc}</b></td><td>${p.o.err??"—"}</td><td>${p.o.acc!=null?p.o.acc+"%":"—"}</td><td>${l?`<span class="chip ${l}">${LV[l]}</span>`:""}</td><td><button type="button" class="alt" data-open="${esc(p.r.id)}">Open</button></td></tr>`}).join("")+"</tbody>";
+}
+window.addEventListener("resize",()=>{clearTimeout(window.__pmr);window.__pmr=setTimeout(()=>{if(!$("home").classList.contains("hide")&&teacherOK)drawPM()},150)});
+$("pmStu").addEventListener("change",()=>{PMS.stu=$("pmStu").value;setGoalInputs();const n=pmNames().find(x=>x[0]===PMS.stu);if(n)$("paName").value=n[1];drawPM()});
+["pmGoal","pmGoalDate"].forEach(id=>$(id).addEventListener("change",()=>{if(PMS.stu){PMG[PMS.stu]={goal:+$("pmGoal").value||G.orf.at[2],date:$("pmGoalDate").value};try{localStorage.setItem("rcu3.pmgoals",JSON.stringify(PMG))}catch(e){}}drawPM()}));
+$("pmTable").addEventListener("click",e=>{const b=e.target.closest("[data-open]");if(b)openReport(b.dataset.open)});
+$("pmAdd").addEventListener("submit",e=>{e.preventDefault();const name=$("paName").value.trim(),date=$("paDate").value,wc=Math.max(0,Math.round(+$("paWc").value)),er=Math.max(0,Math.round(+$("paErr").value)),pmi=+$("paPass").value;
+  if(!name||!date||$("paWc").value===""){$("paMsg").textContent="Fill in the name, date and words correct.";return}
+  saveRec({id:"r"+Date.now(),name,season:seasonOf(date),form:"PM",type:"pm",pmi,date,retellSec:0,manual:true,orf:[{st:[],tErr:[...Array(er).keys()],tOk:[],bracket:wc+er,manual:true}],maze:null,wrf:null});
+  PMS.stu=nkey(name);setGoalInputs();$("paWc").value="";$("paErr").value="0";$("paMsg").textContent=`Added ${wc} words correct for ${name} on ${date}.`;drawHist()});
+$("bkSave").addEventListener("click",()=>{const a=loadAll();if(!a.length){$("bkMsg").textContent="Nothing saved on this computer yet.";return}
+  if(INCLAUDE){$("bkMsg").textContent="Saving files isn't available inside Claude. Open your student link (the GitHub Pages site) to save a backup.";return}
+  const x=document.createElement("a");x.href=URL.createObjectURL(new Blob([JSON.stringify({app:"reading-check-up",v:1,saved:today(),results:a})],{type:"application/json"}));x.download="reading-check-up-backup-"+today()+".json";document.body.appendChild(x);x.click();setTimeout(()=>{URL.revokeObjectURL(x.href);x.remove()},500);$("bkMsg").textContent=`Saved ${a.length} result${a.length===1?"":"s"}. Find the file in Downloads.`});
+$("bkLoadBtn").addEventListener("click",()=>$("bkLoad").click());
+$("bkLoad").addEventListener("change",async()=>{const fs=[...$("bkLoad").files];let add=0,same=0,bad=0;const a=loadAll(),ids=new Set(a.map(r=>r.id));
+  for(const f of fs){try{const j=JSON.parse(await f.text());const rs=Array.isArray(j)?j:j.results;if(!Array.isArray(rs))throw 0;
+    rs.forEach(r=>{if(!r||typeof r.id!=="string"||typeof r.name!=="string"||!Array.isArray(r.orf)||!/^\d{4}-\d{2}-\d{2}$/.test(r.date||"")||!SI.hasOwnProperty(r.season)){bad++;return}if(r.type==="pm"&&!(r.pmi>=0&&r.pmi<PM.length)){bad++;return}if(ids.has(r.id)){same++;return}ids.add(r.id);a.push(r);add++})}catch(e){bad++}}
+  saveAll(a);$("bkLoad").value="";$("bkMsg").textContent=`Added ${add} new result${add===1?"":"s"}.`+(same?` ${same} were already here.`:"")+(bad?` ${bad} could not be read.`:"");drawHist()});
+$("histList").addEventListener("click",e=>{const b=e.target.closest("[data-id]");if(b)openReport(b.dataset.id)});
+drawHist();
+/* ---------- teacher PIN (a classroom lock kept in this browser) ---------- */
+var teacherOK=false;let pinCb=null,pinMode="unlock",forgotArm=false;
+const PINKEY="rcu3.pin";const pinHash=v=>String(hash("tte-rcu|"+v+"|pin"));
+const PINH="325868483";function getPin(){return PINH}
+function requirePin(cb,canCancel=true){
+  if(teacherOK){cb&&cb();return}
+  pinCb=cb;pinMode=getPin()?"unlock":"create";forgotArm=false;
+  $("pinTitle").textContent=pinMode==="create"?"Create a teacher PIN":"Enter the teacher PIN";
+  $("pinSub").textContent=pinMode==="create"?"4 to 8 numbers. Students will need it to quit a test or see results.":"Students: please ask your teacher.";
+  $("pin2").classList.toggle("hide",pinMode!=="create");$("pinOk").textContent=pinMode==="create"?"Save PIN":"Unlock";
+  $("pinCancel").classList.toggle("hide",!canCancel);$("pinForgot").classList.add("hide");
+  $("pin1").placeholder=pinMode==="create"?"New PIN":"PIN";$("pin1").value="";$("pin2").value="";$("pinErr").textContent="";
+  $("pinGate").classList.remove("hide");setTimeout(()=>$("pin1").focus(),50);
+}
+function pinFail(msg){$("pinErr").textContent=msg;const c=$("pinForm");c.classList.remove("shake");void c.offsetWidth;c.classList.add("shake");$("pin1").value="";$("pin1").focus()}
+$("pinForm").addEventListener("submit",e=>{
+  e.preventDefault();const a=$("pin1").value.trim(),b=$("pin2").value.trim();
+  if(pinMode==="create"){if(!/^[0-9]{4,8}$/.test(a))return pinFail("Use 4 to 8 numbers.");if(a!==b)return pinFail("The two PINs don't match.");try{localStorage.setItem(PINKEY,pinHash(a))}catch(x){}}
+  else if(pinHash(a)!==getPin())return pinFail("That PIN isn't right.");
+  teacherOK=true;applyLock();$("pinGate").classList.add("hide");const cb=pinCb;pinCb=null;cb&&cb();
+});
+$("pinCancel").addEventListener("click",()=>{pinCb=null;$("pinGate").classList.add("hide")});
+$("pinForgot").addEventListener("click",()=>{
+
+});
+function applyLock(){document.querySelectorAll(".tonly").forEach(e=>e.classList.toggle("hide",!teacherOK));$("teachBtn").textContent=teacherOK?"🔓 Lock":"🔒 Teacher"}
+$("lockBtn").addEventListener("click",()=>{teacherOK=false;applyLock();window.scrollTo(0,0)});
+$("teachBtn").addEventListener("click",()=>{if(teacherOK){teacherOK=false;applyLock()}else requirePin(()=>{})});
+if(PREF.season)setSeason(PREF.season);if(PREF.form)setForm(PREF.form);setType(PREF.type==="pm"?"pm":"bm");
+window.__ready=true;summ();applyLock();
+/* ---------- paper copies ---------- */
+const canPrint=!INCLAUDE;
+if(canPrint)$("rPrint").classList.remove("hide");
+function lines(text,per=12){const out=[];text.split(/\n\s*\n/).forEach(par=>{const w=par.trim().split(/\s+/);for(let i=0;i<w.length;i+=per){let seg=w.slice(i,i+per);if(w.length-(i+per)>0&&w.length-(i+per)<4){seg=w.slice(i);i=w.length}if(i===0)seg.p=1;out.push(seg)}});return out}
+function head(tag,title,sub){return`<div class="ph"><div><span class="tag">${esc(tag)}</span><h1>${esc(title)}</h1></div><div style="font-size:9pt;text-align:right;white-space:pre-line;line-height:1.35">${esc(sub)}</div></div>`}
+function buildPrint(kind){
+  const s=S.season,f=S.form,sub=`3rd grade · ${SN[s]} · Form ${f}\nTaylor Tackles Everything`;let h="";
+  if(kind==="student")getORF(f,s).forEach((P,i)=>{h+=`<section class="pg">${head("Passage "+(i+1),P.t,sub)}<div class="stu">${P.x.split(/\n\s*\n/).map(par=>"<p>"+esc(par.trim())+"</p>").join("")}</div></section>`});
+  if(kind==="teacher")getORF(f,s).forEach((P,i)=>{let c=0;const L=lines(P.x);
+    h+=`<section class="pg">${head("Teacher scoring · Passage "+(i+1),P.t,sub)}<div class="nm"><span>Student</span><span>Date</span></div>
+    <table class="tl">${L.map(seg=>{c+=seg.length;return`<tr${seg.p?' class="np"':""}><td>${esc(seg.join(" "))}</td><td class="n">${c}</td></tr>`}).join("")}</table>
+    <div class="boxes"><div>Total words read</div><div>Errors</div><div>Words correct</div><div>Accuracy %</div></div>
+    <div class="note"><b>Directions:</b> Start timing on the first word. Slash each error (skipped, misread, or stuck for 3 seconds: say the word). At one minute, put a bracket after the last word.</div>
+    <div class="note"><b>Retell</b> (${S.retell||30} seconds): count words related to the passage. &nbsp; Quality: 1 &nbsp; 2 &nbsp; 3 &nbsp; 4 &nbsp; (circle)</div>
+    <div class="tally">${Array.from({length:60},(_,k)=>`<span>${k+1}</span>`).join("")}</div></section>`});
+  if(kind==="wrf"){const W=getWRF(f,s);
+    h+=`<section class="pg">${head("Word list","Read the Words",sub)}<div class="wl">${W.map(w=>`<span>${esc(w)}</span>`).join("")}</div></section>`;
+    h+=`<section class="pg">${head("Teacher scoring","Word List",sub)}<div class="nm"><span>Student</span><span>Date</span></div><div class="wl t" style="grid-template-columns:repeat(6,1fr)">${W.map((w,i)=>`<span>${esc(w)}</span>${i%5===4?`<span class="rc">${i+1}</span>`:""}`).join("")}</div><div class="boxes"><div>Words read</div><div>Errors</div><div>Words correct</div><div>Notes</div></div><div class="note">One minute. Slash each error. Bracket the last word read. The shaded column is the running count.</div></section>`}
+  if(kind==="maze"){const m=buildMaze(s);const mk=key=>m.parts.map(p=>p.text!=null?esc(p.text):`${esc(p.pre)}<span class="mzc">${m.items[p.item].opts.map(o=>key&&o===m.items[p.item].ans?`<b>${esc(o)}</b>`:esc(o)).join(" / ")}</span>${esc(p.post)}`).join(" ");
+    h+=`<section class="pg">${head("Maze · 3 minutes",m.title,`3rd grade · ${SN[s]}\nTaylor Tackles Everything`)}<div class="nm"><span>Name</span><span>Date</span></div><div class="note" style="margin:0 0 6px">Read the story. Circle the word in each box that makes sense.</div><div class="mzp">${mk(false)}</div></section>`;
+    h+=`<section class="pg">${head("Answer key",m.title,`${m.items.length} items · score = correct − (incorrect ÷ 2), counted through the last item tried`)}<div class="mzp">${mk(true)}</div></section>`}
+  return h;
+}
+document.querySelectorAll("[data-print]").forEach(b=>b.addEventListener("click",()=>{
+  $("printView").innerHTML=buildPrint(b.dataset.print);
+  if(!canPrint){$("printMsg").textContent="Printing is blocked inside Claude. Open your student link (the GitHub Pages site) and print from there.";return}
+  document.body.classList.add("pp");setTimeout(()=>{window.print();},50);
+}));
+$("rPrint").addEventListener("click",()=>{document.body.classList.add("pr");setTimeout(()=>window.print(),50)});
+window.addEventListener("afterprint",()=>document.body.classList.remove("pp","pr"));
+
+/* ---------- send finished scores to the teacher's Google Sheet ---------- */
+const SHEET_URL="PASTE_WEB_APP_URL_HERE"; /* the Web app URL from Apps Script */
+const SHEET_TOKEN="rcu-7f3k9q2m";        /* must match TOKEN in the Apps Script code */
+const SQ="rcu3.sync.pending",sTimers={};
+const sGetQ=()=>{try{return JSON.parse(localStorage.getItem(SQ)||"[]")}catch(e){return[]}};
+const sSetQ=q=>{try{localStorage.setItem(SQ,JSON.stringify(q))}catch(e){}};
+function syncMsg(t,ok){let el=$("syncMsg");if(!el){el=document.createElement("p");el.id="syncMsg";el.className="small";el.style.cssText="margin:8px 0;font-weight:600";$("rScores").parentNode.insertBefore(el,$("rScores"))}el.textContent=t;el.style.color=ok===false?"var(--bad)":ok?"var(--ok)":"var(--soft)"}
+async function sheetSend(id){
+  const r=loadAll().find(x=>x.id===id);if(!r){sSetQ(sGetQ().filter(x=>x!==id));return}
+  if(!/^https:\/\/script\.google\.com\//.test(SHEET_URL)){syncMsg("The spreadsheet link isn't set up yet, so these scores were not sent.",false);return}
+  const o=summary(r),L=(m,v)=>{const l=level(m,v,r.season);return l?LV[l]:""};
+  const body={token:SHEET_TOKEN,id:r.id,name:r.name,type:r.type==="pm"?"pm":"bm",check:r.type==="pm"?"Progress check "+(r.pmi+1):"Benchmark",season:r.season,form:r.form||"A",date:r.date,
+    maze:o.maze??null,orf:o.wc??null,errors:o.err??null,acc:o.acc??null,ret:o.ret??null,rq:o.rq??null,comp:o.comp??null,expr:o.expr??null,wrf:o.wrf?o.wrf.wc:null,compStatus:L("comp",o.comp),orfStatus:L("orf",o.wc)};
+  syncMsg("Sending scores to your spreadsheet…");
+  try{const res=await fetch(SHEET_URL,{method:"POST",body:JSON.stringify(body)});const j=await res.json();if(!j.ok)throw new Error(j.error||"error");
+    sSetQ(sGetQ().filter(x=>x!==id));
+    syncMsg(j.placed?"✓ Saved to your spreadsheet ("+j.placed+").":body.type==="pm"?"✓ Saved to the CHECK-UP LOG tab in your spreadsheet.":"✓ Sent, but the name didn't match a student. It's on the CHECK-UP LOG tab.",j.placed||body.type==="pm"?true:false);
+  }catch(e){syncMsg("Couldn't reach the spreadsheet. It will try again next time this page opens.",false)}
+}
+window.rcuSync=r=>{const q=sGetQ();if(!q.includes(r.id)){q.push(r.id);sSetQ(q)}clearTimeout(sTimers[r.id]);sTimers[r.id]=setTimeout(()=>sheetSend(r.id),1500)};
+if(!INCLAUDE)setTimeout(()=>sGetQ().forEach(sheetSend),2500);
+
+window.__rcu={buildPrint,align,norm,retellParts,buildMaze,mazeScore,summary,ORF,ORF_B,MAZE,PM,nextPM,findStart,toks,NAMES};
+}
+</script>
 </body>
 </html>
